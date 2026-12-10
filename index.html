@@ -111,6 +111,8 @@ dialog::backdrop{background:rgba(10,12,16,.5)}
 .ti b{font-weight:500}
 .banner{max-width:1240px;margin:12px auto 0;padding:12px 16px;border-radius:12px;background:color-mix(in srgb,var(--hi) 25%,var(--bg));display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .hide{display:none!important}
+.ro .eo{display:none!important}
+.ro .ro-only{display:block!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -154,7 +156,7 @@ dialog::backdrop{background:rgba(10,12,16,.5)}
   </div>
   <nav class="mch" id="mch" aria-label="Місяці"></nav>
 </header>
-<div class="banner hide" id="seedBox" style="margin-inline:max(2vw,12px)">
+<div class="banner hide eo" id="seedBox" style="margin-inline:max(2vw,12px)">
   <span>База порожня. Завантажити графік на грудень (менеджери й водії) з файлу maxbus-gruden.json?</span>
   <button class="pri" id="seedBtn">Завантажити грудень</button><input type="file" id="seedFile" accept=".json,application/json" class="hide">
 </div>
@@ -163,25 +165,25 @@ dialog::backdrop{background:rgba(10,12,16,.5)}
   <div class="cal" id="cal"></div>
   <div class="status" id="status">Завантаження…</div>
 </main>
-<button class="fab" id="fab" aria-label="Додати">+</button>
+<button class="fab eo" id="fab" aria-label="Додати">+</button>
 
 <!-- managers tab tools -->
 <section class="band" id="mTools" style="padding-bottom:0">
   <div class="today" id="todayBox"></div>
-  <div class="bar">
+  <div class="bar eo">
     <span class="lab">Режим:</span>
     <button class="chip" id="mEdit" aria-pressed="true">Редагувати день</button>
     <button class="chip" id="mPaint" aria-pressed="false">Швидке заповнення</button>
     <button id="undo" disabled>↶ Скасувати дію</button>
   </div>
-  <div class="bar hide" id="paintBar" style="padding:10px 12px;border:2px dashed var(--line);border-radius:12px">
+  <div class="bar hide eo" id="paintBar" style="padding:10px 12px;border:2px dashed var(--line);border-radius:12px">
     <span class="lab small">Кому:</span><span id="paintWho" style="display:flex;flex-wrap:wrap;gap:6px"></span>
     <span class="lab small">Зміна:</span><span id="paintType" style="display:flex;flex-wrap:wrap;gap:6px"></span>
     <span class="small" style="flex-basis:100%">Торкайтеся днів у календарі вище. Повторний дотик тією ж зміною прибирає її.</span>
   </div>
   <div class="cols" style="margin-top:12px">
     <div class="card"><h2 id="statTitle">Підсумок</h2><div class="stat" id="stats"></div></div>
-    <div class="card">
+    <div class="card eo">
       <h2>Заповнити за шаблоном</h2>
       <form class="form" id="tplForm">
         <div class="row2">
@@ -205,6 +207,12 @@ dialog::backdrop{background:rgba(10,12,16,.5)}
 
 <!-- drivers tab tools -->
 <section class="band hide" id="dTools" style="padding-bottom:0">
+  <div class="card" style="margin-bottom:16px;display:grid;gap:10px">
+    <h2 style="margin:0">Посилання для водіїв</h2>
+    <span class="small" style="font-size:14px">Надішліть його водіям. Там видно лише поїздки, без графіка менеджерів, і нічого не можна змінити.</span>
+    <div id="drvLink" style="font-weight:500;overflow-wrap:anywhere;padding:10px 12px;border-radius:10px;background:var(--soft);user-select:all"></div>
+    <div class="bar" style="margin:0"><button class="pri" id="drvCopy" type="button">Копіювати</button><button id="drvShare" type="button">Надіслати…</button><span class="small" id="drvMsg"></span></div>
+  </div>
   <div class="legend" style="margin:0 0 16px">
     <span><span class="dot" style="background:var(--b16)"></span>16 місць</span>
     <span><span class="dot" style="background:var(--b40)"></span>40 місць</span>
@@ -213,7 +221,7 @@ dialog::backdrop{background:rgba(10,12,16,.5)}
   </div>
   <div class="cols">
     <div class="card"><h2 id="dStatTitle">Виїзди за місяць</h2><div class="stat two" id="dStats"></div></div>
-    <div class="card">
+    <div class="card eo">
       <h2>Водії</h2>
       <div class="tchips" id="drvList"></div>
       <form class="bar" id="drvAdd" style="margin-top:12px;flex-wrap:nowrap"><input id="drvName" maxlength="30" placeholder="Імʼя нового водія"><button class="pri" type="submit" style="flex:none">Додати</button></form>
@@ -223,16 +231,18 @@ dialog::backdrop{background:rgba(10,12,16,.5)}
 </section>
 
 <section class="band" style="padding-bottom:120px">
-  <details class="card" id="accBox" style="margin-bottom:16px">
-    <summary>Доступ: хто може редагувати</summary>
+  <div class="card ro-only" style="margin-bottom:16px;display:none"><div class="bar" style="margin:0"><span>Ви увійшли як <b id="roMe" style="font-weight:500"></b> · лише перегляд</span><button id="roOut">Вийти</button></div></div>
+  <details class="card eo" id="accBox" style="margin-bottom:16px">
+    <summary>Доступ: хто бачить і редагує</summary>
     <div style="display:grid;gap:12px;margin-top:12px">
       <div class="bar" style="margin:0"><span>Ви увійшли як <b id="accMe" style="font-weight:500"></b></span><button id="accOut">Вийти</button></div>
       <div class="tlist" id="accList"></div>
       <form class="bar" id="accAdd" style="flex-wrap:nowrap;margin:0"><input id="accMail" type="email" maxlength="80" placeholder="email@gmail.com" autocomplete="off"><button class="pri" type="submit" style="flex:none">Додати</button></form>
-      <span class="small">Людина входить через Google саме з цим email. Водіям доступ не потрібен: у них окреме посилання тільки для перегляду.</span>
+      <label class="fl" style="margin-top:-4px">Права<select id="accRole"><option value="edit">Може редагувати</option><option value="view">Лише перегляд</option></select></label>
+      <span class="small">Людина входить через Google саме з цим email. «Лише перегляд» бачить графік менеджерів і поїздки, але нічого не змінює. Водіям доступ не потрібен: у них окреме посилання тільки для перегляду.</span>
     </div>
   </details>
-  <details class="card" id="setBox">
+  <details class="card eo" id="setBox">
     <summary>Налаштування: менеджери та типи змін</summary>
     <form class="form" id="setForm" style="margin-top:12px">
       <div class="row2"><label>Перший менеджер<input id="n0" maxlength="30"></label><label>Другий менеджер<input id="n1" maxlength="30"></label></div>
@@ -241,7 +251,7 @@ dialog::backdrop{background:rgba(10,12,16,.5)}
       <div class="bar"><button type="button" id="addType">+ Додати тип зміни</button><button class="pri" type="submit">Зберегти</button></div>
     </form>
   </details>
-  <p class="small">Посилання на цю сторінку — тільки для менеджерів. Водіям давайте окреме посилання на сторінку водіїв: там видно лише поїздки.</p>
+  <p class="small eo">Посилання на цю сторінку — тільки для менеджерів. Водіям давайте окреме посилання на сторінку водіїв: там видно лише поїздки.</p>
 </section>
 
 <dialog id="dlg">
@@ -465,6 +475,7 @@ $('mEdit').onclick=()=>setMode('edit');$('mPaint').onclick=()=>setMode('paint');
 $('paintBar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.pp!==undefined)paintP=+b.dataset.pp;if(b.dataset.pt!==undefined)paintT=b.dataset.pt;renderPaint()});
 const mkShift=id=>({t:id,s:'',e:''});
 $('cal').addEventListener('click',e=>{const c=e.target.closest('.c[data-k]');if(!c)return;const k=c.dataset.k;
+  if(role==='view'){roDay(k);return}
   if(tab==='d'){openDay(k);return}
   if(mode==='edit'){openShift(k);return}
   const o=JSON.parse(JSON.stringify(days[k]||{date:k}));const ps=paintP===2?[0,1]:[paintP];
@@ -520,7 +531,7 @@ $('setForm').addEventListener('submit',e=>{e.preventDefault();if(!ready())return
 
 /* ---- trips ---- */
 let dayK=null,trId=null,trSt=null;
-function openDay(k){if(!ready())return;dayK=k;const list=tripsOn(k);if(!list.length){openTrip(null,k);return}
+function openDay(k){if(!ready())return;dayK=k;$('dayAdd').classList.remove('hide');const list=tripsOn(k);if(!list.length){openTrip(null,k);return}
   $('dayTitle').textContent=dayTitle(k);$('dayList').innerHTML=list.map(([id,t])=>tripItem(id,t,true)).join('');openD($('dayDlg'))}
 $('dayClose').onclick=()=>$('dayDlg').close();
 $('dayAdd').onclick=()=>{$('dayDlg').close();openTrip(null,dayK)};
@@ -547,6 +558,14 @@ $('trForm').addEventListener('submit',e=>{e.preventDefault();if(!$('trDate').val
 $('drvAdd').addEventListener('submit',e=>{e.preventDefault();const n=$('drvName').value.trim();if(!n||!ready()||drivers.includes(n))return;drivers=[...drivers,n];Store.set('maxbus/drivers',drivers);$('drvName').value='';render()});
 $('drvList').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;drivers=drivers.filter((_,i)=>i!==+b.dataset.i);Store.set('maxbus/drivers',drivers);render()});
 
+/* ---- drivers link ---- */
+const drvURL=(location.protocol.startsWith('http')?location.origin+location.pathname.replace(/[^/]*$/,''):'https://finrlett.github.io/maxbus/')+'vodii.html';
+$('drvLink').textContent=drvURL;
+$('drvCopy').onclick=()=>{const done=()=>{$('drvMsg').textContent='Скопійовано';setTimeout(()=>$('drvMsg').textContent='',2500)};
+  try{navigator.clipboard.writeText(drvURL).then(done,()=>{$('drvMsg').textContent='Виділіть посилання й скопіюйте вручну'})}catch(e){$('drvMsg').textContent='Виділіть посилання й скопіюйте вручну'}};
+if(!navigator.share)$('drvShare').classList.add('hide');
+$('drvShare').onclick=()=>{try{navigator.share({title:'Графік водіїв Max Bus',text:'Графік поїздок Max Bus. Відкрийте, виберіть своє імʼя й додайте на екран: Поділитися → На початковий екран.',url:drvURL}).catch(()=>{})}catch(e){}};
+
 /* ---- seed ---- */
 function applySeed(S){const map={};
   map[MK+'/cfg']=S.cfg;Object.entries(S.days).forEach(([k,v])=>map[MK+'/days/'+k]=v);
@@ -558,19 +577,32 @@ $('seedFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!
   catch(err){setStatus('Це не той файл. Виберіть maxbus-gruden.json.',true)}e.target.value=''});
 
 /* ---- access ---- */
-let me=null,editors={};
+let me=null,editors={},viewers={},role='edit';
 function gate(st){$('gate').classList.toggle('hide',!st);$('gLoad').classList.toggle('hide',st!=='load');$('gIn').classList.toggle('hide',st!=='in');$('gNo').classList.toggle('hide',st!=='no')}
 $('gSign').onclick=()=>Store.signIn();
 $('gOther').onclick=()=>Store.signOut();
-$('accOut').onclick=()=>Store.signOut();
+$('accOut').onclick=()=>Store.signOut();$('roOut').onclick=()=>Store.signOut();
 $('gFirst').onclick=()=>{if(!me)return;Store.trySet('maxbus/editors',{[ekey(me.email)]:me.email}).then(()=>location.reload()).catch(()=>{$('gFirst').textContent='Графік уже налаштовано — попросіть доступ у менеджера'})};
 function renderAcc(){
-  $('accMe').textContent=me?me.email:'';
-  const list=Object.entries(editors).sort((a,b)=>String(a[1]).localeCompare(String(b[1])));
-  $('accList').innerHTML=list.map(([k,e])=>`<div class="ti" style="grid-template-columns:minmax(0,1fr) auto;align-items:center"><span style="overflow-wrap:anywhere">${esc(e)}${me&&k===ekey(me.email)?' <span class="small">(ви)</span>':''}</span>${me&&k===ekey(me.email)?'<span></span>':`<button data-k="${esc(k)}" class="danger">Прибрати</button>`}</div>`).join('');
+  $('accMe').textContent=me?me.email:'';$('roMe').textContent=me?me.email:'';
+  const mk=me?ekey(me.email):'';
+  const row=(k,e,path,label)=>`<div class="ti" style="grid-template-columns:minmax(0,1fr) auto;align-items:center"><span style="display:grid;overflow-wrap:anywhere"><span>${esc(e)}${k===mk?' <span class="small">(ви)</span>':''}</span><span class="small">${label}</span></span>${k===mk?'<span></span>':`<button data-p="${esc(path)}" data-k="${esc(k)}" class="danger">Прибрати</button>`}</div>`;
+  const ed=Object.entries(editors).sort((a,b)=>String(a[1]).localeCompare(String(b[1]))).map(([k,e])=>row(k,e,'editors','Може редагувати'));
+  const vw=Object.entries(viewers).filter(([k])=>!editors[k]).sort((a,b)=>String(a[1]).localeCompare(String(b[1]))).map(([k,e])=>row(k,e,'viewers','Лише перегляд'));
+  $('accList').innerHTML=ed.concat(vw).join('');
 }
-$('accList').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;Store.set('maxbus/editors/'+b.dataset.k,null)});
-$('accAdd').addEventListener('submit',e=>{e.preventDefault();const m=$('accMail').value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){setStatus('Перевірте email.',true);return}Store.set('maxbus/editors/'+ekey(m),m);$('accMail').value=''});
+$('accList').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;Store.set('maxbus/'+b.dataset.p+'/'+b.dataset.k,null)});
+$('accAdd').addEventListener('submit',e=>{e.preventDefault();const m=$('accMail').value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){setStatus('Перевірте email.',true);return}
+  const k=ekey(m);
+  if($('accRole').value==='view'){Store.set('maxbus/editors/'+k,null);Store.set('maxbus/viewers/'+k,m)}else{Store.set('maxbus/viewers/'+k,null);Store.set('maxbus/editors/'+k,m)}
+  $('accMail').value=''});
+
+/* ---- read-only views ---- */
+function roDay(k){
+  $('dayTitle').textContent=dayTitle(k);$('dayAdd').classList.add('hide');
+  if(tab==='d'){const list=tripsOn(k);$('dayList').innerHTML=list.length?list.map(([id,t])=>tripItem(id,t,false)).join(''):'<span class="small">Поїздок цього дня немає.</span>'}
+  else{const n=days[k]&&days[k].note;$('dayList').innerHTML=[0,1].map(p=>`<div class="ti" style="grid-template-columns:auto minmax(0,1fr)"><span class="dot" style="background:var(--${p?'b':'a'});margin-top:7px"></span><span><b>${esc(cfg.names[p])}</b>: ${esc(describe(k,p))}</span></div>`).join('')+(n?`<div class="small">Примітка: ${esc(n)}</div>`:'')}
+  openD($('dayDlg'))}
 
 /* ---- boot ---- */
 setRange();
@@ -582,13 +614,16 @@ function start(){if(started)return;started=true;
   Store.on(MK+'/days',v=>{days=v||{};got.days=true;render()});
   Store.on('maxbus/trips',v=>{trips=v||{};got.trips=true;render()});
   Store.on('maxbus/drivers',v=>{drivers=Array.isArray(v)?v.filter(Boolean):v?Object.values(v):[];got.drivers=true;render()});
-  Store.on('maxbus/editors',v=>{editors=v||{};renderAcc()});
+  if(role==='edit'){Store.on('maxbus/editors',v=>{editors=v||{};renderAcc()});Store.on('maxbus/viewers',v=>{viewers=v||{};renderAcc()})}
 }
 Store.init().then(()=>Store.authOn(async u=>{
   me=u;if(!u){gate('in');return}
-  let ok=false;try{ok=!!(await Store.get('maxbus/editors/'+ekey(u.email)))}catch(e){ok=false}
-  if(Store.mode==='local')ok=true;
-  if(!ok){$('gMail').textContent=u.email;gate('no');return}
+  const k=ekey(u.email);let ed=false,vw=false;
+  try{ed=!!(await Store.get('maxbus/editors/'+k))}catch(e){}
+  if(!ed){try{vw=!!(await Store.get('maxbus/viewers/'+k))}catch(e){}}
+  if(Store.mode==='local')ed=true;
+  if(!ed&&!vw){$('gMail').textContent=u.email;gate('no');return}
+  role=ed?'edit':'view';document.body.classList.toggle('ro',role==='view');
   gate(null);renderAcc();start();
 }));
 render();

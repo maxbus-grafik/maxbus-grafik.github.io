@@ -1,0 +1,9 @@
+const firebaseConfig = {
+  apiKey: "AIzaSyCZ0vin07zI6LypylqUbRxBIfDmgCb1EVI",
+  authDomain: "maxbus-grafik.firebaseapp.com",
+  databaseURL: "https://maxbus-grafik-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "maxbus-grafik",
+  storageBucket: "maxbus-grafik.firebasestorage.app",
+  messagingSenderId: "192246450221",
+  appId: "1:192246450221:web:a2c8d2de87a1b950bd90a4"
+};

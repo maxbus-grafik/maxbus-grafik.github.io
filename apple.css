@@ -95,3 +95,4 @@ table.cards td::before{font-size:15px}
 table.cards td:first-child{background:none;font-size:17px;font-weight:600;padding-top:2px;padding-bottom:6px}
 .kpi .l,.bal .l{font-size:15px}
 .small{font-size:14px}
+dialog:focus,dialog:focus-visible{outline:none}

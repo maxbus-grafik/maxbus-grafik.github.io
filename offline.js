@@ -3,7 +3,7 @@
   var KEY = 'maxbus-offline-v1';
   var CACHED = ['maxbus/trips', 'maxbus/drivers'];
 
-  if ('serviceWorker' in navigator) {
+  if ('serviceWorker' in navigator && !/\.github\.io$/.test(location.hostname)) {
     addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
   }
 

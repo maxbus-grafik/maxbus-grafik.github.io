@@ -1,6 +1,24 @@
 <!DOCTYPE html>
 <html lang="uk">
 <head>
+<script>
+/* Сайт переїхав на https://maxbus-grafik.web.app. Зі старої адреси (github.io) одразу переходимо на нову
+   з тією самою сторінкою, а старий офлайн-кеш прибираємо, щоб не показувати застарілий графік. */
+(function () {
+  if (!/\.github\.io$/.test(location.hostname)) return;
+  var url = 'https://maxbus-grafik.web.app' + location.pathname + location.search + location.hash;
+  var done = false;
+  function go() { if (!done) { done = true; location.replace(url); } }
+  try { document.documentElement.style.visibility = 'hidden'; } catch (e) {}
+  setTimeout(go, 1500);
+  var jobs = [];
+  try {
+    if (navigator.serviceWorker) jobs.push(navigator.serviceWorker.getRegistrations().then(function (r) { return Promise.all(r.map(function (x) { return x.unregister(); })); }));
+    if (window.caches) jobs.push(caches.keys().then(function (k) { return Promise.all(k.map(function (n) { return caches.delete(n); })); }));
+  } catch (e) {}
+  Promise.all(jobs).then(go, go);
+})();
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Max Bus — фінанси</title>

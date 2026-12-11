@@ -135,7 +135,7 @@ table.cards td:empty{display:none}
       <span style="font-size:16px">Для <b id="gMail" style="font-weight:500"></b> доступу до фінансів немає.</span>
       <span class="small" style="font-size:15px">Попросіть директора додати цей email у вкладці «Налаштування» фінансів.</span>
       <button class="gbtn" id="gOther">Увійти іншим акаунтом</button>
-      <button class="linkb" id="gFirst">Я директор і налаштовую фінанси вперше</button>
+      <button class="linkb hide" id="gFirst">Я директор і налаштовую фінанси вперше</button>
       <span class="small" id="gFirstMsg"></span>
     </div>
   </div>
@@ -708,6 +708,8 @@ function render(){
 /* ---- вхід і доступ ---- */
 function gate(st){$('gate').classList.toggle('hide',!st);['load','in','no'].forEach(s=>$('g'+s[0].toUpperCase()+s.slice(1)).classList.toggle('hide',st!==s))}
 $('gSign').onclick=()=>Store.signIn();$('gOther').onclick=()=>Store.signOut();
+/* Перше налаштування показуємо лише за посиланням finansy.html#setup: фінанси вже налаштовано, тож іншим ця кнопка не потрібна. */
+if(location.hash==='#setup')$('gFirst').classList.remove('hide');
 $('gFirst').onclick=async()=>{if(!me)return;
   try{await Store.update({['finance/admins/'+ekey(me.email)]:{email:me.email,role:'director'}});location.reload()}
   catch(e){$('gFirstMsg').textContent='Не вийшло: фінанси вже налаштовано, або цей email не має прав редагування графіка. Попросіть доступ у директора.'}};

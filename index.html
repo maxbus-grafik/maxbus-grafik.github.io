@@ -344,7 +344,7 @@ const Store=(()=>{
       if(!Object.keys(local.data).length&&typeof PREVIEW_SEED!=='undefined'&&PREVIEW_SEED)local.data=JSON.parse(JSON.stringify(PREVIEW_SEED));
       setStatus('Демо-режим: базу ще не підключено, дані зберігаються лише на цьому пристрої.',true);
     },
-    on(path,cb){if(this.mode==='fb')fb.ref(path).on('value',s=>cb(s.val()),e=>{console.log('[maxbus] read',e);setStatus('Немає доступу до бази. Перевірте правила (Rules) у Firebase.',true)});else{local.subs.push({path,cb});setTimeout(()=>cb(getAt(local.data,path)??null),0)}},
+    on(path,cb,quiet){if(this.mode==='fb')fb.ref(path).on('value',s=>cb(s.val()),e=>{console.log('[maxbus] read',path,e);if(quiet)quiet(e);else setStatus('Немає доступу до бази. Перевірте правила (Rules) у Firebase.',true)});else{local.subs.push({path,cb});setTimeout(()=>cb(getAt(local.data,path)??null),0)}},
     set(path,v){if(this.mode==='fb')return fb.ref(path).set(v).catch(e=>{console.log('[maxbus] write',e);setStatus('Не вдалося зберегти. Перевірте інтернет і правила бази.',true)});setAt(local.data,path,v);saveLocal();return Promise.resolve()},
     update(map){if(this.mode==='fb')return fb.ref().update(map).catch(e=>{console.log('[maxbus] write',e);setStatus('Не вдалося зберегти.',true)});Object.entries(map).forEach(([p,v])=>setAt(local.data,p,v));saveLocal();return Promise.resolve()},
     newId(path){return this.mode==='fb'?fb.ref(path).push().key:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)},
@@ -659,7 +659,7 @@ function start(){if(started)return;started=true;
   Store.on(MK+'/days',v=>{days=v||{};got.days=true;render()});
   Store.on('maxbus/trips',v=>{trips=v||{};got.trips=true;render()});
   Store.on('maxbus/drivers',v=>{drivers=Array.isArray(v)?v.filter(Boolean):v?Object.values(v):[];got.drivers=true;render()});
-  Store.on('maxbus/buses',v=>{buses=v||{};got.buses=true;renderBuses()});
+  Store.on('maxbus/buses',v=>{buses=v||{};got.buses=true;renderBuses()},()=>{buses={};renderBuses()});
   if(role==='edit'){Store.on('maxbus/editors',v=>{editors=v||{};renderAcc()});Store.on('maxbus/viewers',v=>{viewers=v||{};renderAcc()})}
 }
 Store.init().then(()=>Store.authOn(async u=>{

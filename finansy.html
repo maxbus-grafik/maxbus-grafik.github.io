@@ -15,7 +15,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Roboto,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom,0px)}
-.band{padding:clamp(16px,2.5vw,32px) max(4vw,16px);max-width:1240px;margin:0 auto}
+.band{padding:clamp(16px,2.5vw,32px) max(2vw,12px);max-width:1600px;margin:0 auto}
 h2{font-size:20px;margin:0 0 12px;font-weight:500}
 button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
 button{cursor:pointer;min-height:44px;border-radius:999px;border:1px solid var(--line);background:transparent;padding:0 16px}
@@ -52,9 +52,11 @@ input[type=checkbox]{width:20px;min-height:20px;height:20px}
 .kpi .l{font-size:14px;color:var(--mute)}
 .kpi.owe .v{color:var(--hiTxt)}.kpi.bad .v{color:var(--bad)}
 .tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
-table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-th{font-size:13px;color:var(--mute);font-weight:500;background:var(--soft);position:sticky;top:0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th{font-size:12.5px;line-height:1.25;white-space:normal;vertical-align:bottom;color:var(--mute);font-weight:500;background:var(--soft);position:sticky;top:0}
+td button{min-height:36px;padding:0 12px;font-size:14px}
+td .small,td .miss{white-space:normal}
 th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--bg)}
 th:first-child{background:var(--soft)}
 tr:last-child td{border-bottom:0}
@@ -95,6 +97,17 @@ dialog::backdrop{background:rgba(10,12,16,.5)}
 .bal{border-radius:12px;background:var(--soft);padding:12px 14px;display:grid;gap:2px}
 .bal .v{font-size:22px;font-weight:500;font-variant-numeric:tabular-nums}
 .miss{color:var(--bad);font-size:12px}
+/* таблиця, що не вміщається по ширині, показується картками */
+  table.cards,table.cards tbody,table.cards tfoot,table.cards tr,table.cards td{display:block}
+table.cards thead{display:none}
+table.cards tr{border-bottom:1px solid var(--line);padding:6px 0}
+table.cards td{border:0;display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:3px 12px;white-space:normal;text-align:right;position:static}
+table.cards td::before{content:attr(data-l);color:var(--mute);font-size:13px;text-align:left}
+table.cards td:first-child{font-weight:500}
+table.cards td:first-child::before,table.cards td[data-l=""]::before{content:none}
+table.cards td:empty{display:none}
+.tw:has(table.cards){overflow-x:visible}
+
 .ptitle{display:none}
 @media print{
   body.printing>*:not(#t-rep){display:none!important}
@@ -429,9 +442,9 @@ function renderTbl(){
 $('mainTbl').onclick=e=>{const b=e.target.closest('[data-d]');if(b)openDriver(b.dataset.d)};
 
 /* ---- картка водія ---- */
-function openDriver(n){curDrv=n;$('dAll').checked=false;drawDriver();openD($('drvDlg'))}
+function openDriver(n){curDrv=n;$('dAll').checked=false;drawDriver();openD($('drvDlg'));labelTables()}
 $('dClose').onclick=()=>{$('drvDlg').close();curDrv=null};
-$('dAll').onchange=()=>drawDriver();
+$('dAll').onchange=()=>{drawDriver();labelTables()};
 $('dQuick').innerHTML=Object.entries(T).map(([k,t])=>`<button class="chip" data-t="${k}">${t.n}</button>`).join('');
 $('dQuick').onclick=e=>{const b=e.target.closest('[data-t]');if(b)openOp(curDrv,b.dataset.t)};
 function drawDriver(){
@@ -560,7 +573,7 @@ function renderRep(){
   $('rTbl').innerHTML=`<thead><tr>${R.cols.map(([h,t])=>`<th class="${t==='t'?'l':''}">${h}</th>`).join('')}</tr></thead><tbody>`+
     (R.rows.map(r=>`<tr>${r.map((v,i)=>cell(v,R.cols[i][1])).join('')}</tr>`).join('')||`<tr><td colspan="${R.cols.length}" class="l small">Даних за цей період немає.</td></tr>`)+
     `</tbody>`+(R.rows.length>1||R.cols.some(c=>c[1]==='m')?`<tfoot><tr>${R.total.map((v,i)=>i===0?'<td>Разом</td>':R.cols[i][1]==='t'?'<td></td>':cell(v,R.cols[i][1])).join('')}</tr></tfoot>`:'')}
-['rKind','rDrv'].forEach(id=>$(id).onchange=()=>renderRep());
+['rKind','rDrv'].forEach(id=>$(id).onchange=()=>{renderRep();labelTables()});
 $('rPdf').onclick=()=>{document.body.classList.add('printing');const off=()=>{document.body.classList.remove('printing');removeEventListener('afterprint',off)};addEventListener('afterprint',off);window.print();setTimeout(off,1000)};
 $('rXlsx').onclick=()=>{const R=buildReport(),fn=`MaxBus_${R.title.replace(/[^\p{L}\p{N}]+/gu,'_')}_${pFrom}_${pTo}.xlsx`;
   const out=[[{v:'Max Bus · '+R.title,b:1}],[{v:R.sub}],[],R.cols.map(([h])=>({v:h,b:1})),...R.rows.map(r=>r.map((v,i)=>R.cols[i][1]==='m'?{n:v/100,m:1}:R.cols[i][1]==='n'?{n:v}:{v})),
@@ -659,6 +672,11 @@ $('admList').onclick=async e=>{const b=e.target.closest('[data-k]');if(!b)return
   await write({['finance/admins/'+b.dataset.k]:null},'access','',`Прибрано доступ: ${a.email}`)};
 $('signOut').onclick=()=>Store.signOut();
 
+/* ---- вузькі екрани: кожен рядок таблиці стає карткою з підписами ---- */
+function labelTables(){document.querySelectorAll('.tw table').forEach(t=>{const hs=[...t.querySelectorAll('thead th')].map(h=>h.textContent.trim());
+  t.querySelectorAll('tbody tr,tfoot tr').forEach(r=>[...r.children].forEach((c,i)=>{if(c.colSpan>1){c.dataset.l='';return}c.dataset.l=hs[i]||''}));
+  t.classList.remove('cards');const w=t.parentElement;if(w.offsetParent&&w.scrollWidth>w.clientWidth+2)t.classList.add('cards')})}
+let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(labelTables,150)});
 /* ---- вкладки ---- */
 $('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;render()};
 function render(){
@@ -668,7 +686,8 @@ function render(){
   $('pTitle').textContent=$('pMonth').value?monName($('pMonth').value):perText();
   if(!me||!myRole)return;
   if(tab==='dash')renderDash();if(tab==='tbl')renderTbl();if(tab==='acc')renderAcc();if(tab==='cash')renderCash();if(tab==='rep')renderRep();if(tab==='mon')renderMon();if(tab==='log')renderLog();if(tab==='set')renderSet();
-  if(curDrv&&$('drvDlg').open)drawDriver()}
+  if(curDrv&&$('drvDlg').open)drawDriver();
+  labelTables()}
 
 /* ---- вхід і доступ ---- */
 function gate(st){$('gate').classList.toggle('hide',!st);['load','in','no'].forEach(s=>$('g'+s[0].toUpperCase()+s.slice(1)).classList.toggle('hide',st!==s))}

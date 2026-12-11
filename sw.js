@@ -36,7 +36,7 @@ self.addEventListener('fetch', function (e) {
 
   // Свої файли: спершу з інтернету (щоб оновлення приходили), без інтернету — збережена копія.
   // no-cache: браузер щоразу перевіряє на сервері, чи є новіша версія (не чекає 10 хвилин).
-  e.respondWith(fetch(req, { cache: 'no-cache' }).then(function (res) {
+  e.respondWith(fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then(function (res) {
     if (res.ok) {
       var copy = res.clone();
       caches.open(CACHE).then(function (c) { c.put(req, copy); });

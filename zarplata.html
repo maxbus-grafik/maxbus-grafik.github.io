@@ -129,7 +129,7 @@ table.cards td:empty{display:none}
     <h1>Мої гроші</h1>
     <div id="gLoad" class="small">Завантаження…</div>
     <div id="gIn" class="hide" style="display:grid;gap:12px;width:100%">
-      <span class="small" style="font-size:15px">Тут водій бачить свою зарплату, аванси, штрафи, кошти на рейс і борг. Увійдіть Google-акаунтом, який ви дали директору.</span>
+      <span class="small" style="font-size:15px">Тут водій чи менеджер бачить свою зарплату, аванси, штрафи і борг. Увійдіть Google-акаунтом, який ви дали директору.</span>
       <button class="gbtn" id="gSign">Увійти через Google</button>
     </div>
     <div id="gNo" class="hide" style="display:grid;gap:12px;width:100%">
@@ -214,15 +214,18 @@ function eff(o){if(!o||o.void)return{sal:0,cash:0};const t=T[o.type];if(!t)retur
   return{sal:(t.sal||0)*o.a,cash:(t.cash||0)*o.a}}
 
 let me=null,name='',ops={};
+/* менеджери у фінансах записані з позначкою «M:» перед імʼям */
+const isM=n=>String(n||'').startsWith('M:'),disp=n=>isM(n)?String(n).slice(2):String(n||'');
 /* усередині сторінки водіїв (вкладка «Мої гроші») — без власної шапки */
 if(/[?&]embed=1/.test(location.search)){$('zHead').hidden=true;$('zBack').hidden=true;document.querySelector('#gate .gcard h1').hidden=true;$('gate').style.background='var(--bg)'}
 function render(){
   const list=Object.values(ops).filter(o=>o&&o.date).sort((a,b)=>a.date.localeCompare(b.date)||(a.at||0)-(b.at||0));
   let sal=0,cash=0,pend=0;list.forEach(o=>{const e=eff(o);sal+=e.sal;cash+=e.cash;if(o.type==='fine'&&o.status==='pending'&&!o.void)pend+=o.a});
+  const mg=isM(name);
   $('bal').innerHTML=`<div class="bal"><span class="small">Зарплата</span><span class="v ${cls(sal)}">${money(Math.abs(sal))}</span><span class="small">${sal>0?'компанія винна вам':sal<0?'ви винні компанії':'розрахунки закриті'}</span></div>`+
-    `<div class="bal"><span class="small">Кошти на рейс у вас на руках</span><span class="v ${cash>0?'pos':''}">${money(Math.abs(cash))}</span><span class="small">${cash>0?'треба відзвітувати чеками або повернути':cash<0?'ви витратили більше, ніж видали: компанія компенсує':'все звітовано'}</span></div>`+
+    (mg?'':`<div class="bal"><span class="small">Кошти на рейс у вас на руках</span><span class="v ${cash>0?'pos':''}">${money(Math.abs(cash))}</span><span class="small">${cash>0?'треба відзвітувати чеками або повернути':cash<0?'ви витратили більше, ніж видали: компанія компенсує':'все звітовано'}</span></div>`)+
     (pend?`<div class="bal"><span class="small">Штрафи на розгляді</span><span class="v">${money(pend)}</span><span class="small">ще не враховані, доки їх не підтвердять</span></div>`:'');
-  $('note').textContent=list.length?'Залишки — станом на сьогодні, з урахуванням усіх операцій.':`Для водія «${name}» у фінансах ще немає жодної операції. Щойно бухгалтер нарахує зарплату за рейси чи внесе аванс, усе зʼявиться тут.`;
+  $('note').textContent=list.length?'Залишки — станом на сьогодні, з урахуванням усіх операцій.':(mg?`Для менеджера «${disp(name)}» у фінансах ще немає жодної операції. Щойно бухгалтер нарахує зарплату за зміни чи внесе аванс, усе зʼявиться тут.`:`Для водія «${name}» у фінансах ще немає жодної операції. Щойно бухгалтер нарахує зарплату за рейси чи внесе аванс, усе зʼявиться тут.`);
   /* по місяцях */
   const byM={};list.forEach(o=>{const m=o.date.slice(0,7),e=eff(o),r=byM[m]||(byM[m]={acc:0,bon:0,adv:0,pay:0,fine:0,oth:0,ci:0,co:0});
     if(o.void)return;
@@ -234,15 +237,15 @@ function render(){
   const sel=$('per'),key=ms.join(',');
   if(sel.dataset.key!==key){const cur=sel.dataset.set?sel.value:(ms[ms.length-1]||'');sel.innerHTML='<option value="">Усі місяці</option>'+ms.slice().reverse().map(m=>`<option value="${m}">${monName(m)}</option>`).join('');sel.value=cur===''||ms.includes(cur)?cur:'';sel.dataset.key=key}
   const pm=sel.value;
-  const rows=ms.map(m=>{const r=byM[m],s1=s0+r.acc+r.bon-r.adv-r.pay-r.fine+r.oth;const h=`<tr><td>${monName(m)}</td><td>${money(s0)}</td><td>${money(r.acc)}</td><td>${money(r.bon)}</td><td>${money(r.adv)}</td><td>${money(r.pay)}</td><td>${money(r.fine)}</td><td>${money(r.oth)}</td><td class="${cls(s1)}"><b style="font-weight:500">${money(s1)}</b></td><td>${money(r.ci)}</td><td>${money(r.co)}</td></tr>`;s0=s1;return pm&&m!==pm?'':h}).reverse();
-  $('months').innerHTML=`<thead><tr><th>Місяць</th><th>Залишок на початок</th><th>Нараховано за рейси</th><th>Премії</th><th>Аванси</th><th>Виплати</th><th>Штрафи</th><th>Коригування</th><th>Залишок на кінець</th><th>Кошти на рейс: видано</th><th>Звітовано / повернуто</th></tr></thead><tbody>${rows.join('')||'<tr><td colspan="11" class="l small">Операцій ще немає.</td></tr>'}</tbody>`;
+  const rows=ms.map(m=>{const r=byM[m],s1=s0+r.acc+r.bon-r.adv-r.pay-r.fine+r.oth;const h=`<tr><td>${monName(m)}</td><td>${money(s0)}</td><td>${money(r.acc)}</td><td>${money(r.bon)}</td><td>${money(r.adv)}</td><td>${money(r.pay)}</td><td>${money(r.fine)}</td><td>${money(r.oth)}</td><td class="${cls(s1)}"><b style="font-weight:500">${money(s1)}</b></td>${mg?'':`<td>${money(r.ci)}</td><td>${money(r.co)}</td>`}</tr>`;s0=s1;return pm&&m!==pm?'':h}).reverse();
+  $('months').innerHTML=`<thead><tr><th>Місяць</th><th>Залишок на початок</th><th>Нараховано за ${mg?'зміни':'рейси'}</th><th>Премії</th><th>Аванси</th><th>Виплати</th><th>Штрафи</th><th>Коригування</th><th>Залишок на кінець</th>${mg?'':'<th>Кошти на рейс: видано</th><th>Звітовано / повернуто</th>'}</tr></thead><tbody>${rows.join('')||'<tr><td colspan="11" class="l small">Операцій ще немає.</td></tr>'}</tbody>`;
   const sv=v=>v?`<span class="${v>0?'pos':'neg'}">${v>0?'+':''}${money(v)}</span>`:'';
-  $('opsT').innerHTML=`<thead><tr><th>Дата</th><th class="l">Операція</th><th>Зарплата</th><th>Кошти на рейс</th><th class="l">Деталі</th></tr></thead><tbody>`+
-    (list.filter(o=>!pm||o.date.startsWith(pm)).reverse().map(o=>{const e=eff(o),t=T[o.type]||{n:o.type};
+  $('opsT').innerHTML=`<thead><tr><th>Дата</th><th class="l">Операція</th><th>Зарплата</th>${mg?'':'<th>Кошти на рейс</th>'}<th class="l">Деталі</th></tr></thead><tbody>`+
+    (list.filter(o=>!pm||o.date.startsWith(pm)).reverse().map(o=>{const e=eff(o),t=mg&&o.type==='accrual'?{n:'Нарахування за зміну'}:T[o.type]||{n:o.type};
       const st=o.void?'<span class="tag">скасовано</span>':o.type==='fine'?(o.status==='confirmed'?'':o.status==='cancelled'?'<span class="tag">скасовано</span>':'<span class="tag pend">на розгляді</span>'):'';
       const det=[o.cat?CAT[o.cat]:'',o.note,o.doc?'чек: '+o.doc:'',o.void&&o.void.reason?'причина скасування: '+o.void.reason:''].filter(Boolean).map(esc).join(' · ');
       const pendFine=o.type==='fine'&&o.status==='pending'&&!o.void;
-      return`<tr class="${o.void||(o.type==='fine'&&o.status==='cancelled')?'void':''}"><td>${fmtD(o.date)}</td><td class="l">${esc(t.n)}${st}</td><td>${pendFine?`<span class="small">(−${money(o.a)})</span>`:sv(e.sal)}</td><td>${sv(e.cash)}</td><td class="l small">${det}</td></tr>`}).join('')||'<tr><td colspan="5" class="l small">Операцій немає.</td></tr>')+'</tbody>';
+      return`<tr class="${o.void||(o.type==='fine'&&o.status==='cancelled')?'void':''}"><td>${fmtD(o.date)}</td><td class="l">${esc(t.n)}${st}</td><td>${pendFine?`<span class="small">(−${money(o.a)})</span>`:sv(e.sal)}</td>${mg?'':`<td>${sv(e.cash)}</td>`}<td class="l small">${det}</td></tr>`}).join('')||'<tr><td colspan="5" class="l small">Операцій немає.</td></tr>')+'</tbody>';
   labelTables()}
 $('per').onchange=()=>{$('per').dataset.set='1';render()};
 function labelTables(){document.querySelectorAll('.tw table').forEach(t=>{const hs=[...t.querySelectorAll('thead th')].map(h=>h.textContent.trim());
@@ -257,7 +260,7 @@ Store.init().then(()=>Store.authOn(async u=>{
   me=u;if(!u){gate('in');return}
   let n=null;try{n=await Store.get('finance/links/'+ekey(u.email))}catch(e){}
   if(!n){$('gMail').textContent=u.email;gate('no');return}
-  name=n;$('dName').textContent=n;$('whoN').textContent=n;$('whoE').textContent='Ви увійшли як '+u.email;gate(null);setStatus('');
+  name=n;$('dName').textContent=disp(n);$('whoN').textContent=disp(n);if(isM(n)){$('zBack').href='index.html';$('zBack').textContent='← Графік змін'}$('whoE').textContent='Ви увійшли як '+u.email;gate(null);setStatus('');
   Store.myOps(n,v=>{ops=v||{};render()},e=>{console.log('[moi] read',e);setStatus('Немає доступу до даних. Зверніться до директора.',true)})}));
 }
 </script>

@@ -266,16 +266,18 @@ function setupNav(onChange){
 
 /* ---- trips ---- */
 let trips={};let drivers=[];
+const plateShort=p=>{const m=String(p||'').match(/\d{3,4}/);return m?m[0]:String(p||'')};
 const busCls=b=>['16','40','48'].includes(String(b))?'b'+b:'';
 const tripsOn=k=>Object.entries(trips).filter(([,t])=>t&&t.date===k).sort((a,b)=>(a[1].dir===b[1].dir?0:a[1].dir==='out'?-1:1)||String(a[1].time||'').localeCompare(String(b[1].time||'')));
 const arrow=t=>t.dir==='back'?'←':'→';
 function tripChip(t,mineName){
   const ds=(t.drivers||[]).join(', ')||'?';
   const mine=mineName&&(t.drivers||[]).includes(mineName);
-  return `<span class="tr ${busCls(t.bus)}${t.dir==='back'?' back':''}${mineName?(mine?' mine':' dim'):''}">${arrow(t)}${t.bus?esc(t.bus)+' ':' '}${esc(ds)}</span>`;
+  return `<span class="tr ${busCls(t.bus)}${t.dir==='back'?' back':''}${mineName?(mine?' mine':' dim'):''}">${arrow(t)}${t.bus?esc(t.bus)+' ':' '}${t.plate?esc(plateShort(t.plate))+' · ':''}${esc(ds)}</span>`;
 }
 function tripItem(id,t,asButton){
-  const lines=[`<b>${t.dir==='back'?'Повернення':'Виїзд'}${t.time?' о '+esc(t.time):''}${t.bus?' · автобус '+esc(t.bus):''}</b>`,
+  const lines=[`<b>${t.dir==='back'?'Повернення':'Виїзд'}${t.time?' о '+esc(t.time):''}${t.plate?' · '+esc(t.plate):t.bus?' · автобус '+esc(t.bus):''}</b>`,
+    ...(t.plate?[`<span class="small">${esc([t.model,t.bus?t.bus+' місць':''].filter(Boolean).join(', '))}</span>`]:[]),
     `<span>${esc((t.drivers||[]).join(', ')||'водіїв не вказано')}</span>`];
   if(t.route)lines.push(`<span>${esc(t.route)}</span>`);
   if(t.note)lines.push(`<span class="small">${esc(t.note)}</span>`);

@@ -9,6 +9,10 @@
         ".read": true,
         ".write": "auth!=null&&root.child('maxbus/editors/'+auth.token.email.toLowerCase().replace('.',',')).exists()"
       },
+      "buses": {
+        ".read": true,
+        ".write": "auth!=null&&root.child('maxbus/editors/'+auth.token.email.toLowerCase().replace('.',',')).exists()"
+      },
       "m_q7x2kd94vr": {
         ".read": "auth!=null&&(root.child('maxbus/editors/'+auth.token.email.toLowerCase().replace('.',',')).exists()||root.child('maxbus/viewers/'+auth.token.email.toLowerCase().replace('.',',')).exists())",
         ".write": "auth!=null&&root.child('maxbus/editors/'+auth.token.email.toLowerCase().replace('.',',')).exists()"

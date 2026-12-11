@@ -470,7 +470,7 @@ function drawDriver(){
   /* історія */
   const all=$('dAll').checked;$('dPer').textContent=all?'(усі періоди)':`(${perText()})`;
   const list=mine.filter(([,o])=>all||(o.date>=pFrom&&o.date<=pTo)).reverse();
-  const tripTxt=id=>{const t=trips[id];return t?`${fmtD(t.date)} ${t.dir==='back'?'←':'→'} ${t.route||''}${t.bus?' · '+t.bus+' міс.':''}`:'рейс видалено з графіка'};
+  const tripTxt=id=>{const t=trips[id];return t?`${fmtD(t.date)} ${t.dir==='back'?'←':'→'} ${t.route||''}${t.bus?' · '+t.bus+' міс.':''}${t.plate?' · '+t.plate:''}`:'рейс видалено з графіка'};
   $('dOps').innerHTML=`<thead><tr><th>Дата</th><th class="l">Операція</th><th>Зарплата</th><th>Кошти на рейс</th><th class="l">Деталі</th><th class="l">Хто вніс</th><th></th></tr></thead><tbody>`+
     (list.map(([id,o])=>{const e=eff(o),t=T[o.type]||{n:o.type};
       const st=o.type==='fine'?(o.status==='confirmed'?'<span class="tag">підтверджено</span>':o.status==='cancelled'?'<span class="tag">скасовано</span>':'<span class="tag pend">на підтвердженні</span>'):'';
@@ -523,7 +523,7 @@ function renderAcc(){
   accRows=[];for(const [tid,t] of doneTrips(pFrom,pTo).sort((a,b)=>a[1].date.localeCompare(b[1].date)))(t.drivers||[]).forEach(d=>{const id=accIdFor(tid,d);accRows.push({id,tid,t,d,done:!!ops[id]||isClosed(t.date),lock:!ops[id]&&isClosed(t.date),a:ops[id]?ops[id].a:rate(t.bus)})});
   const nNew=accRows.filter(r=>!r.done).length;
   $('accTbl').innerHTML=`<thead><tr><th><input type="checkbox" id="accAll" ${nNew?"checked":"disabled"} aria-label="Вибрати всі"></th><th class="l">Дата</th><th class="l">Водій</th><th class="l">Рейс</th><th>Сума, ₴</th></tr></thead><tbody>`+
-    (accRows.map((r,i)=>`<tr><td>${r.done?'':`<input type="checkbox" data-i="${i}" checked>`}</td><td class="l">${fmtD(r.t.date)}</td><td class="l">${esc(r.d)}</td><td class="l">${r.t.dir==='back'?'← ':'→ '}${esc(r.t.route||'маршрут не вказано')}${r.t.bus?' · '+esc(r.t.bus)+' міс.':''}</td><td>${r.lock?'<span class="tag">місяць закрито</span>':r.done?`${money(r.a)} <span class="tag">нараховано</span>`:`<input data-s="${i}" inputmode="decimal" style="width:120px;text-align:right" value="${(r.a/100).toFixed(2).replace('.',',')}">`}</td></tr>`).join('')||'<tr><td colspan="5" class="l small">За цей період виконаних рейсів немає.</td></tr>')+'</tbody>';
+    (accRows.map((r,i)=>`<tr><td>${r.done?'':`<input type="checkbox" data-i="${i}" checked>`}</td><td class="l">${fmtD(r.t.date)}</td><td class="l">${esc(r.d)}</td><td class="l">${r.t.dir==='back'?'← ':'→ '}${esc(r.t.route||'маршрут не вказано')}${r.t.bus?' · '+esc(r.t.bus)+' міс.':''}${r.t.plate?' · '+esc(r.t.plate):''}</td><td>${r.lock?'<span class="tag">місяць закрито</span>':r.done?`${money(r.a)} <span class="tag">нараховано</span>`:`<input data-s="${i}" inputmode="decimal" style="width:120px;text-align:right" value="${(r.a/100).toFixed(2).replace('.',',')}">`}</td></tr>`).join('')||'<tr><td colspan="5" class="l small">За цей період виконаних рейсів немає.</td></tr>')+'</tbody>';
   $('accGo').disabled=!nNew;$('accMsg').textContent=nNew?`До нарахування: ${nNew}. Уже нараховано: ${accRows.length-nNew}.`:accRows.length?'Усі рейси періоду вже нараховано.':'';
   if(!Object.values(s.rates).some(Boolean))$('accMsg').textContent+=' Ставки ще не задані — заповніть їх у «Налаштуваннях».';
   /* розбіжності */
@@ -536,7 +536,7 @@ $('accGo').onclick=async()=>{
   const map={};let n=0,tot=0,badSum=false;
   $('accTbl').querySelectorAll('[data-i]:checked').forEach(c=>{const i=+c.dataset.i,r=accRows[i],a=toK($('accTbl').querySelector(`[data-s="${i}"]`).value);
     if(!(a>0)){badSum=true;return}if(ops[r.id])return;
-    map['finance/ops/'+r.id]={type:'accrual',driver:r.d,date:r.t.date,m:r.t.date.slice(0,7),a,tripId:r.tid,note:`${r.t.dir==='back'?'Повернення':'Виїзд'}${r.t.route?': '+r.t.route:''}${r.t.bus?', '+r.t.bus+' міс.':''}`,by:me.email,at:Date.now()};n++;tot+=a});
+    map['finance/ops/'+r.id]={type:'accrual',driver:r.d,date:r.t.date,m:r.t.date.slice(0,7),a,tripId:r.tid,note:`${r.t.dir==='back'?'Повернення':'Виїзд'}${r.t.route?': '+r.t.route:''}${r.t.bus?', '+r.t.bus+' міс.':''}${r.t.plate?', '+r.t.plate:''}`,by:me.email,at:Date.now()};n++;tot+=a});
   if(badSum){setStatus('У вибраних рядках є нульова або неправильна сума. Виправте її або зніміть позначку.',true);return}
   if(!n)return;
   $('accGo').disabled=true;

@@ -139,6 +139,7 @@ dialog::backdrop{background:rgba(10,12,16,.5)}
     <button role="tab" data-t="cash" aria-selected="false">Кошти на рейс</button>
     <button role="tab" data-t="acc" aria-selected="false">Нарахування за рейси</button>
     <button role="tab" data-t="rep" aria-selected="false">Звіти</button>
+    <button role="tab" data-t="mon" aria-selected="false">Місяці</button>
     <button role="tab" data-t="log" aria-selected="false">Журнал змін</button>
     <button role="tab" data-t="set" aria-selected="false">Налаштування</button>
   </div>
@@ -205,6 +206,12 @@ dialog::backdrop{background:rgba(10,12,16,.5)}
     <span class="small" style="font-size:14px">Ці нарахування зроблено за рейси, які потім видалили з графіка або прибрали з них водія. Перевірте і, якщо треба, сторнуйте нарахування в картці водія.</span>
     <div class="tw"><table id="accWarn"></table></div>
   </div>
+</section>
+
+<!-- Місяці -->
+<section class="band hide" id="t-mon">
+  <span class="small" style="font-size:14px">Закритий місяць не можна змінити: не можна додати операцію з датою в ньому, сторнувати чи підтвердити штраф. Помилку в закритому місяці виправляють коригуванням у поточному відкритому місяці. Закривати й відкривати місяць може лише директор.</span>
+  <div class="tw" style="margin-top:12px"><table id="monTbl"></table></div>
 </section>
 
 <!-- Журнал -->
@@ -358,7 +365,7 @@ function eff(o){
   return{sal:(t.sal||0)*o.a,cash:(t.cash||0)*o.a}}
 
 /* ---- стан ---- */
-let me=null,myRole=null,ops={},trips={},drivers=[],settings={},admins={},logs={},tab='dash';
+let closed={},me=null,myRole=null,ops={},trips={},drivers=[],settings={},admins={},logs={},tab='dash';
 let pFrom,pTo,curDrv=null;
 const DEFS={rates:{b16:0,b40:0,b48:0,b0:0},countBack:false};
 const S=()=>({rates:{...DEFS.rates,...(settings.rates||{})},countBack:!!settings.countBack});
@@ -367,6 +374,7 @@ const allDrivers=()=>[...new Set([...drivers,...Object.values(ops).map(o=>o&&o.d
 const tripPaid=t=>t&&t.date&&(S().countBack||t.dir!=='back');
 const doneTrips=(from,to)=>Object.entries(trips).filter(([,t])=>tripPaid(t)&&t.date>=from&&t.date<=to&&t.date<=today());
 
+const isClosed=d=>!!(d&&closed[String(d).slice(0,7)]);
 /* ---- період ---- */
 function setMonth(m){const [y,mm]=m.split('-').map(Number);pFrom=`${m}-01`;pTo=kOf(new Date(y,mm,0));$('pFrom').value=pFrom;$('pTo').value=pTo;$('pMonth').value=m}
 function fillMonths(){const n=new Date();let h='';for(let i=-24;i<=2;i++){const d=new Date(n.getFullYear(),n.getMonth()+i,1),m=`${d.getFullYear()}-${pad(d.getMonth()+1)}`;h=`<option value="${m}">${monName(m)}</option>`+h}
@@ -407,7 +415,7 @@ function renderDash(){
     ['Невикористані кошти на руках у водіїв',sum(r=>Math.max(0,r.cash)),'owe']];
   $('kpis').innerHTML=K.map(([l,v,c])=>`<div class="kpi ${c||''}"><span class="v">${money(v)}</span><span class="l">${l}</span></div>`).join('');
   const pend=sum(r=>r.pendFine);
-  $('kpiNote').textContent=`Рух коштів — за період ${perText()}. Борги й залишки на руках — станом на ${fmtD(pTo)}.`+(pend?` Ще не підтверджено штрафів на ${money(pend)}.`:'')}
+  const nb=discrepancies(pFrom,pTo).length;$('kpiNote').textContent=(nb?`Увага: ${nb} нарахувань не збігаються з графіком (див. «Нарахування за рейси»). `:'')+`Рух коштів — за період ${perText()}. Борги й залишки на руках — станом на ${fmtD(pTo)}.`+(pend?` Ще не підтверджено штрафів на ${money(pend)}.`:'')}
 
 /* ---- таблиця взаєморозрахунків ---- */
 function renderTbl(){
@@ -447,7 +455,7 @@ function drawDriver(){
       const det=[o.cat?CAT[o.cat]:'',o.tripId?tripTxt(o.tripId):'',o.note,o.doc?'чек: '+o.doc:''].filter(Boolean).map(esc).join(' · ');
       const sv=v=>v?`<span class="${v>0?'pos':'neg'}">${v>0?'+':''}${money(v)}</span>`:'';
       const ve=o.type==='fine'&&!o.void&&o.status!=='confirmed'?{sal:-o.a,cash:0}:e;
-      const acts=o.void?`<span class="small">сторновано: ${esc(o.void.reason||'')}</span>`:
+      const acts=o.void?`<span class="small">сторновано: ${esc(o.void.reason||'')}</span>`:isClosed(o.date)?'<span class="small">місяць закрито</span>':
         (o.type==='fine'&&o.status==='pending'?`<button data-fc="${id}">Підтвердити</button> <button data-fx="${id}">Скасувати</button> `:'')+`<button class="danger" data-v="${id}">Сторнувати</button>`;
       return `<tr class="${o.void||(o.type==='fine'&&o.status==='cancelled')?'void':''}"><td>${fmtD(o.date)}</td><td class="l">${esc(t.n)}${st}</td><td>${sv(o.type==='fine'&&o.status==='pending'?0:ve.sal)}${o.type==='fine'&&o.status==='pending'?`<span class="small">(${money(-o.a)})</span>`:''}</td><td>${sv(ve.cash)}</td><td class="l small">${det}</td><td class="l small">${esc(o.by||'')}<br>${o.at?fmtT(o.at):''}</td><td class="keep">${acts}</td></tr>`}).join('')||'<tr><td colspan="7" class="l small">За цей період операцій немає.</td></tr>')+'</tbody>'}
 $('dOps').onclick=async e=>{
@@ -476,6 +484,7 @@ $('opForm').addEventListener('submit',async e=>{e.preventDefault();
   const type=$('oType').value,t=T[type];let a=toK($('oSum').value);
   if(!(a>0)){setStatus('Вкажіть суму більше нуля.',true);return}
   if(!$('oDrv').value){setStatus('Спершу додайте водіїв у графіку.',true);return}
+  if(isClosed($('oDate').value)){setStatus(`${monName($('oDate').value.slice(0,7))} закрито. Виберіть дату у відкритому місяці (наприклад, сьогодні) і вкажіть у коментарі, що це коригування.`,true);return}
   const o={type,driver:$('oDrv').value,date:$('oDate').value,m:$('oDate').value.slice(0,7),a,note:$('oNote').value.trim(),doc:$('oDoc').value.trim(),by:me.email,at:Date.now()};
   if(t.cat)o.cat=$('oCat').value;
   if(t.signed){o.acc=$('oAcc').value;o.a=a*Number($('oSign').value)}
@@ -489,14 +498,14 @@ let accRows=[];
 function accIdFor(tid,d){const base=`acc_${tid}_${dkey(d)}`;let id=base,i=1;while(ops[id]&&ops[id].void)id=`${base}_r${++i}`;return id}
 function renderAcc(){
   const s=S(),rate=b=>s.rates['b'+(b||0)]||0;
-  accRows=[];for(const [tid,t] of doneTrips(pFrom,pTo).sort((a,b)=>a[1].date.localeCompare(b[1].date)))(t.drivers||[]).forEach(d=>{const id=accIdFor(tid,d);accRows.push({id,tid,t,d,done:!!ops[id],a:ops[id]?ops[id].a:rate(t.bus)})});
+  accRows=[];for(const [tid,t] of doneTrips(pFrom,pTo).sort((a,b)=>a[1].date.localeCompare(b[1].date)))(t.drivers||[]).forEach(d=>{const id=accIdFor(tid,d);accRows.push({id,tid,t,d,done:!!ops[id]||isClosed(t.date),lock:!ops[id]&&isClosed(t.date),a:ops[id]?ops[id].a:rate(t.bus)})});
   const nNew=accRows.filter(r=>!r.done).length;
   $('accTbl').innerHTML=`<thead><tr><th><input type="checkbox" id="accAll" ${nNew?"checked":"disabled"} aria-label="Вибрати всі"></th><th class="l">Дата</th><th class="l">Водій</th><th class="l">Рейс</th><th>Сума, ₴</th></tr></thead><tbody>`+
-    (accRows.map((r,i)=>`<tr><td>${r.done?'':`<input type="checkbox" data-i="${i}" checked>`}</td><td class="l">${fmtD(r.t.date)}</td><td class="l">${esc(r.d)}</td><td class="l">${r.t.dir==='back'?'← ':'→ '}${esc(r.t.route||'маршрут не вказано')}${r.t.bus?' · '+esc(r.t.bus)+' міс.':''}</td><td>${r.done?`${money(r.a)} <span class="tag">нараховано</span>`:`<input data-s="${i}" inputmode="decimal" style="width:120px;text-align:right" value="${(r.a/100).toFixed(2).replace('.',',')}">`}</td></tr>`).join('')||'<tr><td colspan="5" class="l small">За цей період виконаних рейсів немає.</td></tr>')+'</tbody>';
+    (accRows.map((r,i)=>`<tr><td>${r.done?'':`<input type="checkbox" data-i="${i}" checked>`}</td><td class="l">${fmtD(r.t.date)}</td><td class="l">${esc(r.d)}</td><td class="l">${r.t.dir==='back'?'← ':'→ '}${esc(r.t.route||'маршрут не вказано')}${r.t.bus?' · '+esc(r.t.bus)+' міс.':''}</td><td>${r.lock?'<span class="tag">місяць закрито</span>':r.done?`${money(r.a)} <span class="tag">нараховано</span>`:`<input data-s="${i}" inputmode="decimal" style="width:120px;text-align:right" value="${(r.a/100).toFixed(2).replace('.',',')}">`}</td></tr>`).join('')||'<tr><td colspan="5" class="l small">За цей період виконаних рейсів немає.</td></tr>')+'</tbody>';
   $('accGo').disabled=!nNew;$('accMsg').textContent=nNew?`До нарахування: ${nNew}. Уже нараховано: ${accRows.length-nNew}.`:accRows.length?'Усі рейси періоду вже нараховано.':'';
   if(!Object.values(s.rates).some(Boolean))$('accMsg').textContent+=' Ставки ще не задані — заповніть їх у «Налаштуваннях».';
   /* розбіжності */
-  const bad=opList().filter(([,o])=>o.type==='accrual'&&!o.void&&o.tripId&&o.date>=pFrom&&o.date<=pTo&&(!trips[o.tripId]||!(trips[o.tripId].drivers||[]).includes(o.driver)));
+  const bad=discrepancies(pFrom,pTo);
   $('accWarnBox').classList.toggle('hide',!bad.length);
   $('accWarn').innerHTML=`<thead><tr><th class="l">Дата</th><th class="l">Водій</th><th>Сума</th><th class="l">Що сталося</th></tr></thead><tbody>${bad.map(([,o])=>`<tr><td class="l">${fmtD(o.date)}</td><td class="l"><button class="lnk" data-d="${esc(o.driver)}">${esc(o.driver)}</button></td><td>${money(o.a)}</td><td class="l small">${trips[o.tripId]?'водія прибрали з рейсу':'рейс видалено з графіка'}</td></tr>`).join('')}</tbody>`}
 $('accWarn').onclick=e=>{const b=e.target.closest('[data-d]');if(b)openDriver(b.dataset.d)};
@@ -598,6 +607,35 @@ $('t-cash').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.op)openOp(null,b.dataset.op);else if(b.dataset.d)openDriver(b.dataset.d);
   else if(b.dataset.ret)openOp(b.dataset.ret,'ret',+b.dataset.k);else if(b.dataset.wh)openOp(b.dataset.wh,'withhold',+b.dataset.k)};
 
+function discrepancies(from,to){return opList().filter(([,o])=>o.type==='accrual'&&!o.void&&o.tripId&&o.date>=from&&o.date<=to&&(!trips[o.tripId]||!(trips[o.tripId].drivers||[]).includes(o.driver)))}
+
+/* ---- місяці: закриття ---- */
+function monthBounds(m){const [y,mm]=m.split('-').map(Number);return[`${m}-01`,kOf(new Date(y,mm,0))]}
+function monthChecks(m){const [f,t]=monthBounds(m),w=[];
+  if(m>=today().slice(0,7))w.push('місяць ще не закінчився');
+  let un=0;for(const [tid,tr] of doneTrips(f,t))(tr.drivers||[]).forEach(d=>{if(!ops[accIdFor(tid,d)])un++});if(un)w.push(`не нараховано рейсів: ${un}`);
+  const L=opList().filter(([,o])=>!o.void&&o.date>=f&&o.date<=t);
+  const pf=L.filter(([,o])=>o.type==='fine'&&o.status==='pending').length;if(pf)w.push(`штрафів на підтвердженні: ${pf}`);
+  const nd=L.filter(([,o])=>o.type==='expense'&&!o.doc).length;if(nd)w.push(`витрат без чека: ${nd}`);
+  const ds=discrepancies(f,t).length;if(ds)w.push(`розбіжностей з графіком: ${ds}`);
+  return w}
+function monthTotals(m){const [f,t]=monthBounds(m),rows=Object.values(summary(f,t)),cr=Object.values(cashRows(f,t)),S_=fn=>rows.reduce((a,r)=>a+fn(r),0);
+  return{accr:S_(r=>r.accr),bonus:S_(r=>r.bonus),adv:S_(r=>r.adv),pay:S_(r=>r.pay),fine:S_(r=>r.fine),owe:S_(r=>Math.max(0,r.close)),dowe:S_(r=>Math.max(0,-r.close)),cash:cr.reduce((a,r)=>a+Math.max(0,r.close),0)}}
+function renderMon(){
+  const ms=new Set(Object.keys(closed));const n=new Date();for(let i=-12;i<=0;i++){const d=new Date(n.getFullYear(),n.getMonth()+i,1);ms.add(`${d.getFullYear()}-${pad(d.getMonth()+1)}`)}
+  Object.values(ops).forEach(o=>o&&o.date&&ms.add(o.date.slice(0,7)));
+  const dir=myRole==='director';
+  $('monTbl').innerHTML=`<thead><tr><th>Місяць</th><th class="l">Стан</th><th>Нараховано</th><th>Премії</th><th>Аванси</th><th>Виплати</th><th>Штрафи</th><th>Компанія винна</th><th>Водії винні</th><th>Кошти на руках</th><th class="l">Перевірка</th><th></th></tr></thead><tbody>`+
+    [...ms].sort().reverse().map(m=>{const c=closed[m],T_=c&&c.totals?c.totals:monthTotals(m),w=c?[]:monthChecks(m);
+      return`<tr><td>${monName(m)}</td><td class="l">${c?`<b style="font-weight:500">закрито</b><div class="small">${esc(c.by)}<br>${fmtT(c.at)}</div>`:'відкрито'}</td>${['accr','bonus','adv','pay','fine','owe','dowe','cash'].map(k=>`<td>${money(T_[k]||0)}</td>`).join('')}<td class="l small">${c?'підсумки зафіксовано при закритті':w.length?`<span class="miss">${w.map(esc).join('<br>')}</span>`:'все гаразд'}</td><td>${dir?(c?`<button data-open="${m}">Відкрити знову</button>`:`<button class="pri" data-close="${m}">Закрити</button>`):''}</td></tr>`}).join('')+'</tbody>'}
+$('monTbl').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.close){const m=b.dataset.close,w=monthChecks(m);
+    if(!confirm(`Закрити ${monName(m)}?`+(w.length?`\n\nЗауваження:\n• ${w.join('\n• ')}\n\nВсе одно закрити?`:'\n\nПісля закриття операції цього місяця не можна змінити.')))return;
+    const tt=monthTotals(m);
+    if(await write({['finance/closed/'+m]:{by:me.email,at:Date.now(),totals:tt}},'close',m,`Закрито ${monName(m)}. Нараховано ${money(tt.accr)}, виплачено ${money(tt.adv+tt.pay)}, компанія винна ${money(tt.owe)}, водії винні ${money(tt.dowe)}`+(w.length?`. Зауваження: ${w.join('; ')}`:'')))setStatus(`${monName(m)} закрито.`)}
+  else if(b.dataset.open){const m=b.dataset.open,r=prompt(`Причина повторного відкриття ${monName(m)}:`);if(!r||!r.trim())return;
+    if(await write({['finance/closed/'+m]:null},'reopen',m,`Відкрито знову ${monName(m)}. Причина: ${r.trim()}`))setStatus(`${monName(m)} знову відкрито.`)}};
+
 /* ---- журнал ---- */
 function renderLog(){
   const l=Object.values(logs).filter(Boolean).sort((a,b)=>b.at-a.at).slice(0,500);
@@ -625,11 +663,11 @@ $('signOut').onclick=()=>Store.signOut();
 $('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;render()};
 function render(){
   [...$('tabs').children].forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
-  ['dash','tbl','cash','acc','rep','log','set'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==tab));
-  $('periodBar').classList.toggle('hide',tab==='log'||tab==='set');
+  ['dash','tbl','cash','acc','rep','mon','log','set'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==tab));
+  $('periodBar').classList.toggle('hide',tab==='log'||tab==='set'||tab==='mon');
   $('pTitle').textContent=$('pMonth').value?monName($('pMonth').value):perText();
   if(!me||!myRole)return;
-  if(tab==='dash')renderDash();if(tab==='tbl')renderTbl();if(tab==='acc')renderAcc();if(tab==='cash')renderCash();if(tab==='rep')renderRep();if(tab==='log')renderLog();if(tab==='set')renderSet();
+  if(tab==='dash')renderDash();if(tab==='tbl')renderTbl();if(tab==='acc')renderAcc();if(tab==='cash')renderCash();if(tab==='rep')renderRep();if(tab==='mon')renderMon();if(tab==='log')renderLog();if(tab==='set')renderSet();
   if(curDrv&&$('drvDlg').open)drawDriver()}
 
 /* ---- вхід і доступ ---- */
@@ -644,6 +682,7 @@ function start(){if(started)return;started=true;
   Store.on('finance/settings',v=>{settings=v||{};render()});
   Store.on('finance/admins',v=>{admins=v||{};const a=me&&admins[ekey(me.email)];myRole=a?a.role:myRole;render()});
   Store.on('finance/log',v=>{logs=v||{};render()});
+  Store.on('finance/closed',v=>{closed=v||{};render()});
   Store.on('maxbus/trips',v=>{trips=v||{};render()});
   Store.on('maxbus/drivers',v=>{drivers=(Array.isArray(v)?v:v?Object.values(v):[]).filter(Boolean);render()})}
 fillMonths();setMonth(today().slice(0,7));render();gate('load');

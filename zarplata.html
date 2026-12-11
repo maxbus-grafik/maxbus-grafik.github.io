@@ -139,6 +139,7 @@ table.cards td:empty{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 [hidden]{display:none!important}
 </style>
+<link rel="stylesheet" href="apple.css">
 </head>
 <body>
 <div class="gate" id="gate">
@@ -282,5 +283,6 @@ Store.init().then(()=>Store.authOn(async u=>{
   Store.myOps(n,v=>{ops=v||{};render()},e=>{console.log('[moi] read',e);setStatus('Немає доступу до даних. Зверніться до директора.',true)})}));
 }
 </script>
+<script src="ios-ui.js"></script>
 </body>
 </html>

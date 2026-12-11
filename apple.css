@@ -1,0 +1,97 @@
+/* Max Bus: тема в стилі Apple (iOS). Лише вигляд, логіка сторінок та сама. */
+:root{--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--bar:light-dark(rgb(249 249 251/.72),rgb(22 22 24/.72));--ink:light-dark(#1d1d1f,#f5f5f7);--mute:light-dark(#6e6e73,#98989d);--line:light-dark(rgb(60 60 67/.16),rgb(84 84 88/.5));--soft:light-dark(rgb(118 118 128/.12),rgb(118 118 128/.24));
+ --a:light-dark(#007aff,#0a84ff);--b:light-dark(#d1336b,#ff375f);--hi:light-dark(#ff9500,#ff9f0a);--hiInk:#fff;--hiTxt:light-dark(#c25e00,#ffb340);--bad:light-dark(#e0352b,#ff453a);--good:light-dark(#248a3d,#30d158);
+ --b16:light-dark(#0f9fb5,#40c8e0);--b40:light-dark(#5856d6,#7d7aff);--b48:light-dark(#e8590c,#ff7a2f);--bx:light-dark(#8e8e93,#8e8e93);
+ --sh:0 1px 2px rgb(0 0 0/.04),0 6px 20px rgb(0 0 0/.05);--glass:saturate(180%) blur(20px)}
+body{background:var(--bg)!important;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",system-ui,sans-serif!important;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.mt,.kpi .v,.stat .big{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",system-ui,sans-serif;letter-spacing:-.022em}
+h2{font-size:22px;font-weight:700}
+.small{color:var(--mute)}
+
+/* шапка: скло, великий заголовок */
+.app{background:var(--bar)!important;-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);border-bottom:.5px solid var(--line)}
+.logo{box-shadow:0 0 0 .5px var(--line),0 2px 8px rgb(0 0 0/.08)!important;width:48px;height:48px}
+.brand{font-weight:500;color:var(--mute)}
+.mt{font-weight:700;font-size:clamp(28px,7vw,34px)}
+.ic{border-radius:50%}
+
+/* вкладки: сегментований перемикач */
+.tabs{display:flex;width:max-content;max-width:100%;margin:10px 0 0 max(0px,calc((100% - 1240px)/2))!important;gap:0;padding:2px;border-radius:10px;background:var(--soft);overflow-x:auto;scrollbar-width:none}
+.tabs button{border:0!important;background:none;min-height:34px;border-radius:8px;padding:0 16px;font-size:14px;font-weight:500;color:var(--ink)}
+.tabs button:hover{background:none}
+.tabs button[aria-selected=true]{background:var(--card)!important;color:var(--ink)!important;box-shadow:0 1px 3px rgb(0 0 0/.12),0 0 0 .5px rgb(0 0 0/.04);font-weight:600}
+.app{padding-bottom:10px!important;border-radius:0 0 24px 24px;border-bottom:0!important;box-shadow:0 1px 0 var(--line),0 6px 20px rgb(0 0 0/.06)}
+.mch{padding:10px 0 2px}
+.mch button{border:0;background:none;min-height:34px;font-size:15px;color:var(--mute)}
+.mch button[aria-current=true]{background:var(--hi);color:#fff;font-weight:600}
+.mch .yr{font-weight:600}
+
+/* кнопки й поля */
+button{border:0;background:var(--soft);font-weight:500;border-radius:12px;transition:transform .12s,filter .12s}
+button:hover{background:var(--soft);filter:brightness(.97)}
+button:active{transform:scale(.97)}
+.pri,.pri:hover{background:var(--hi)!important;color:#fff!important;border:0;font-weight:600}
+.danger{color:var(--bad)!important}
+select,input,textarea{border:0!important;background:var(--soft)!important;border-radius:10px}
+input[type=checkbox]{accent-color:var(--hi)}
+.chip{border:0;background:var(--soft);border-radius:999px}
+.chip[aria-pressed=true]{background:var(--hi)!important;color:#fff}
+.chip.pa[aria-pressed=true]{background:var(--a)!important}.chip.pb[aria-pressed=true]{background:var(--b)!important}
+.lnk,.linkb{color:var(--a)!important;text-decoration:none!important;font-weight:500}
+a{color:var(--a)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid color-mix(in srgb,var(--a) 50%,transparent)!important;outline-offset:2px}
+
+/* картки */
+.card,.kpi,.today,.bal,.tw{background:var(--card);border:0!important;border-radius:20px!important;box-shadow:var(--sh)}
+.ti,.bus{background:var(--card);border:0!important;border-radius:16px;box-shadow:var(--sh)}
+.card .ti,.card .bus,dialog .ti{box-shadow:none;background:var(--soft)}
+.kpi .v{font-weight:700}
+.today{background:var(--card)}
+.ti .ar{border-radius:12px}
+.tag{border-radius:999px}
+details summary{font-weight:600}
+.banner{background:var(--card);border-radius:20px;box-shadow:var(--sh)}
+
+/* календар */
+.wds{padding:0 12px}.wd{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.02em}
+.cal{background:var(--card);border-top:0!important;border-radius:20px;box-shadow:var(--sh);overflow:hidden;width:calc(100% - 16px)}
+@media(min-width:1256px){.cal{width:100%}}
+.c{border-right:.5px solid var(--line)!important;border-bottom:.5px solid var(--line)!important;background:none}
+.c:hover{background:var(--soft);filter:none}.c:active{transform:none}
+.c.now .dn{background:var(--hi);color:#fff;font-weight:600}
+.p,.tr{border-radius:6px}
+.p.off{border:1px dashed var(--line)}
+
+/* таблиці */
+table{border-collapse:separate;border-spacing:0}
+th{font-weight:600;color:var(--mute);font-size:13px}
+th,td{border-color:var(--line)!important}
+
+/* діалоги як аркуші iOS */
+dialog{background:var(--card)!important;border-radius:22px!important;box-shadow:0 20px 60px rgb(0 0 0/.25)!important}
+dialog::backdrop{background:rgb(0 0 0/.32);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.dlg h3{font-weight:700}
+.fab{border-radius:50%!important;background:var(--hi)!important;color:#fff!important;box-shadow:0 8px 24px color-mix(in srgb,var(--hi) 45%,transparent)!important}
+
+/* вхід */
+.gate{background:var(--bg)!important}
+.gcard .logo{width:120px;height:120px;box-shadow:0 10px 30px rgb(0 0 0/.12)!important}
+.gcard h1{font-weight:700;font-size:32px}
+.gbtn{background:var(--ink)!important;color:var(--bg)!important;border:0!important;border-radius:14px!important;font-weight:600}
+.gbtn .g{background:var(--bg);color:var(--ink)}
+.status{text-align:center}
+@media(prefers-reduced-motion:reduce){button{transition:none}button:active{transform:none}}
+
+/* таблиці в картках: перша колонка й рядки-дати мають колір картки, а не фону сторінки */
+th:first-child,td:first-child{background:var(--card)}
+th,th:first-child,tfoot td,tfoot td:first-child{background:light-dark(#f7f7f9,#242426)}
+.tw{overflow-x:auto}.tw:has(table.cards){overflow:clip}
+table{font-size:16px}
+th{font-size:13px}
+table.cards tr{display:block;border-bottom:.5px solid var(--line)!important;padding:10px 0}
+table.cards tr:last-child{border-bottom:0!important}
+table.cards td{padding:4px 16px;font-size:16px}
+table.cards td::before{font-size:15px}
+table.cards td:first-child{background:none;font-size:17px;font-weight:600;padding-top:2px;padding-bottom:6px}
+.kpi .l,.bal .l{font-size:15px}
+.small{font-size:14px}

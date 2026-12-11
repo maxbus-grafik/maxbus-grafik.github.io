@@ -52,13 +52,13 @@
       },
       "ops": {
         "$id": {
-          ".write": "auth != null && auth.token.email_verified == true && root.child('finance/admins/' + auth.token.email.toLowerCase().replace('.', ',')).exists() && !data.exists() && newData.child('by').val() == auth.token.email.toLowerCase() && !root.child('finance/closed/' + newData.child('date').val().substring(0, 7)).exists()",
-          ".validate": "newData.hasChildren(['type', 'driver', 'date', 'a', 'by', 'at']) && newData.child('a').isNumber() && newData.child('date').isString() && newData.child('date').val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/)",
+          ".write": "auth != null && auth.token.email_verified == true && root.child('finance/admins/' + auth.token.email.toLowerCase().replace('.', ',')).exists() && !data.exists() && newData.child('by').val() == auth.token.email.toLowerCase() && !root.child('finance/closed/' + newData.child('m').val()).exists()",
+          ".validate": "newData.hasChildren(['type', 'driver', 'date', 'm', 'a', 'by', 'at']) && newData.child('a').isNumber() && newData.child('date').isString() && newData.child('date').val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/) && newData.child('m').isString() && newData.child('m').val().matches(/^[0-9]{4}-[0-9]{2}$/) && newData.child('date').val().beginsWith(newData.child('m').val())",
           "void": {
-            ".write": "auth != null && auth.token.email_verified == true && root.child('finance/admins/' + auth.token.email.toLowerCase().replace('.', ',')).exists() && !data.exists() && newData.exists() && !root.child('finance/closed/' + data.parent().child('date').val().substring(0, 7)).exists()"
+            ".write": "auth != null && auth.token.email_verified == true && root.child('finance/admins/' + auth.token.email.toLowerCase().replace('.', ',')).exists() && !data.exists() && newData.exists() && !root.child('finance/closed/' + data.parent().child('m').val()).exists()"
           },
           "status": {
-            ".write": "auth != null && auth.token.email_verified == true && root.child('finance/admins/' + auth.token.email.toLowerCase().replace('.', ',')).exists() && data.val() == 'pending' && (newData.val() == 'confirmed' || newData.val() == 'cancelled') && !root.child('finance/closed/' + data.parent().child('date').val().substring(0, 7)).exists()"
+            ".write": "auth != null && auth.token.email_verified == true && root.child('finance/admins/' + auth.token.email.toLowerCase().replace('.', ',')).exists() && data.val() == 'pending' && (newData.val() == 'confirmed' || newData.val() == 'cancelled') && !root.child('finance/closed/' + data.parent().child('m').val()).exists()"
           }
         }
       }

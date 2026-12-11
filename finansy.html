@@ -437,7 +437,7 @@ $('opForm').addEventListener('submit',async e=>{e.preventDefault();
   const type=$('oType').value,t=T[type];let a=toK($('oSum').value);
   if(!(a>0)){setStatus('Вкажіть суму більше нуля.',true);return}
   if(!$('oDrv').value){setStatus('Спершу додайте водіїв у графіку.',true);return}
-  const o={type,driver:$('oDrv').value,date:$('oDate').value,a,note:$('oNote').value.trim(),doc:$('oDoc').value.trim(),by:me.email,at:Date.now()};
+  const o={type,driver:$('oDrv').value,date:$('oDate').value,m:$('oDate').value.slice(0,7),a,note:$('oNote').value.trim(),doc:$('oDoc').value.trim(),by:me.email,at:Date.now()};
   if(t.cat)o.cat=$('oCat').value;
   if(t.signed){o.acc=$('oAcc').value;o.a=a*Number($('oSign').value)}
   if(type==='fine')o.status='pending';
@@ -466,7 +466,7 @@ $('accGo').onclick=async()=>{
   const map={};let n=0,tot=0,badSum=false;
   $('accTbl').querySelectorAll('[data-i]:checked').forEach(c=>{const i=+c.dataset.i,r=accRows[i],a=toK($('accTbl').querySelector(`[data-s="${i}"]`).value);
     if(!(a>0)){badSum=true;return}if(ops[r.id])return;
-    map['finance/ops/'+r.id]={type:'accrual',driver:r.d,date:r.t.date,a,tripId:r.tid,note:`${r.t.dir==='back'?'Повернення':'Виїзд'}${r.t.route?': '+r.t.route:''}${r.t.bus?', '+r.t.bus+' міс.':''}`,by:me.email,at:Date.now()};n++;tot+=a});
+    map['finance/ops/'+r.id]={type:'accrual',driver:r.d,date:r.t.date,m:r.t.date.slice(0,7),a,tripId:r.tid,note:`${r.t.dir==='back'?'Повернення':'Виїзд'}${r.t.route?': '+r.t.route:''}${r.t.bus?', '+r.t.bus+' міс.':''}`,by:me.email,at:Date.now()};n++;tot+=a});
   if(badSum){setStatus('У вибраних рядках є нульова або неправильна сума. Виправте її або зніміть позначку.',true);return}
   if(!n)return;
   $('accGo').disabled=true;

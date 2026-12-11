@@ -126,6 +126,9 @@ var tx=0,ty=0;document.addEventListener('touchstart',function(e){var t=e.touches
 document.addEventListener('touchend',function(e){var t=e.changedTouches[0];if(Math.abs(t.clientX-tx)>10||Math.abs(t.clientY-ty)>10)return;var el=e.target.closest&&e.target.closest('select,input[type=time],input[type=date]');if(el&&kind(el)){e.preventDefault();el.focus({preventScroll:true});open(el)}},{capture:true,passive:false});
 document.addEventListener('click',function(e){var el=e.target.closest&&e.target.closest('input[type=time],input[type=date]');if(el&&kind(el))e.preventDefault()},true);
 document.addEventListener('keydown',function(e){var el=e.target;if(kind(el)&&(e.key===' '||e.key==='Enter'||(el.tagName==='SELECT'&&(e.key==='ArrowDown'&&e.altKey)))){e.preventDefault();open(el)}},true);
+/* Діалог не фокусує поле дати/часу/списку сам: інакше iOS одразу відкриває свій вибір. */
+if(window.HTMLDialogElement){var sm=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){var r=sm.apply(this,arguments),a=document.activeElement;
+  if(a&&this.contains(a)&&kind(a)){if(!this.hasAttribute('tabindex'))this.setAttribute('tabindex','-1');this.focus({preventScroll:true});if(document.activeElement===a)a.blur()}return r}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mark);else mark();
 new MutationObserver(mark).observe(document.documentElement,{childList:true,subtree:true});
 })();

@@ -157,6 +157,7 @@ dialog::backdrop{background:rgba(10,12,16,.5)}
   <div class="tabs" role="tablist">
     <button role="tab" id="tabM" aria-selected="true">Менеджери</button>
     <button role="tab" id="tabD" aria-selected="false">Водії</button>
+    <button role="tab" id="tabG" aria-selected="false">Мої гроші</button>
   </div>
   <nav class="mch" id="mch" aria-label="Місяці"></nav>
 </header>
@@ -164,7 +165,8 @@ dialog::backdrop{background:rgba(10,12,16,.5)}
   <span>База порожня. Завантажити графік на грудень (менеджери й водії) з файлу maxbus-gruden.json?</span>
   <button class="pri" id="seedBtn">Завантажити грудень</button><input type="file" id="seedFile" accept=".json,application/json" class="hide">
 </div>
-<main>
+<section class="band hide" id="gTools" style="padding-top:8px"><iframe id="moneyFr" title="Мої гроші" style="display:block;width:100%;min-height:80svh;border:0"></iframe></section>
+<main id="calMain">
   <div class="wds" id="wds"></div>
   <div class="cal" id="cal"></div>
   <div class="status" id="status">Завантаження…</div>
@@ -240,7 +242,7 @@ dialog::backdrop{background:rgba(10,12,16,.5)}
   </div>
 </section>
 
-<section class="band" style="padding-bottom:120px">
+<section class="band" id="mainBand" style="padding-bottom:120px">
   <div class="card ro-only" style="margin-bottom:16px;display:none"><div class="bar" style="margin:0"><span>Ви увійшли як <b id="roMe" style="font-weight:500"></b> · лише перегляд</span><button id="roOut">Вийти</button></div></div>
   <details class="card eo" id="accBox" style="margin-bottom:16px">
     <summary>Доступ: хто бачить і редагує</summary>
@@ -262,7 +264,6 @@ dialog::backdrop{background:rgba(10,12,16,.5)}
     </form>
   </details>
   <p class="small eo"><a href="finansy.html" style="color:var(--hiTxt)">Фінанси й зарплати</a> — окремий розділ лише для директора та бухгалтера.</p>
-  <p class="small"><a href="zarplata.html" style="color:var(--hiTxt)">Мої гроші</a> — ваша зарплата за зміни, аванси й виплати. Вхід через Google; доступ відкриває директор у фінансах.</p>
   <p class="small eo">Посилання на цю сторінку — тільки для менеджерів. Водіям давайте окреме посилання на сторінку водіїв: там видно лише поїздки.</p>
 </section>
 
@@ -452,7 +453,14 @@ function mCell(k){
   return tags+gap+(dd&&dd.note?`<span class="nt">${esc(dd.note)}</span>`:'');
 }
 const dCell=k=>tripsOn(k).map(([,t])=>tripChip(t)).join('');
+/* вкладка «Мої гроші»: сторінка zarplata.html всередині, завантажується при першому відкритті */
+function renderMoney(){const on=tab==='g',fr=$('moneyFr');
+  ['calMain','mch','fab','mainBand'].forEach(id=>$(id)&&$(id).classList.toggle('hide',on));$('gTools').classList.toggle('hide',!on);
+  $('tabG').setAttribute('aria-selected',on);
+  if(on&&!fr.getAttribute('src')){fr.addEventListener('load',()=>{const fit=()=>{try{const d=fr.contentDocument;fr.style.height=Math.max(d.documentElement.scrollHeight,innerHeight*0.8)+'px'}catch(e){}};fit();try{new ResizeObserver(fit).observe(fr.contentDocument.body)}catch(e){}});fr.setAttribute('src','zarplata.html?embed=1&t='+Date.now())}
+  return on}
 function render(){
+  if(renderMoney()){$('mTools').classList.add('hide');$('dTools').classList.add('hide');$('tabM').setAttribute('aria-selected',false);$('tabD').setAttribute('aria-selected',false);return}
   renderFrame();renderGrid(tab==='m'?mCell:dCell);
   $('mTools').classList.toggle('hide',tab!=='m');$('dTools').classList.toggle('hide',tab!=='d');
   $('tabM').setAttribute('aria-selected',tab==='m');$('tabD').setAttribute('aria-selected',tab==='d');
@@ -485,7 +493,7 @@ function renderDrv(){
 
 /* ---- managers interactions ---- */
 function setTab(t){tab=t;render()}
-$('tabM').onclick=()=>setTab('m');$('tabD').onclick=()=>setTab('d');
+$('tabM').onclick=()=>setTab('m');$('tabD').onclick=()=>setTab('d');$('tabG').onclick=()=>setTab('g');
 function setMode(m){mode=m;$('mEdit').setAttribute('aria-pressed',m==='edit');$('mPaint').setAttribute('aria-pressed',m==='paint');$('paintBar').classList.toggle('hide',m!=='paint')}
 $('mEdit').onclick=()=>setMode('edit');$('mPaint').onclick=()=>setMode('paint');
 $('paintBar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.pp!==undefined)paintP=+b.dataset.pp;if(b.dataset.pt!==undefined)paintT=b.dataset.pt;renderPaint()});

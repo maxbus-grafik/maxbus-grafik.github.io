@@ -119,6 +119,7 @@ table.cards td:empty{display:none}
   @page{size:A4 landscape;margin:12mm}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -139,7 +140,7 @@ table.cards td:empty{display:none}
   </div>
 </div>
 
-<header class="app">
+<header class="app" id="zHead">
   <div class="ab">
     <img class="logo" alt="" src="icon.png">
     <div class="ttl"><span class="brand">Max Bus · мої гроші</span><div class="mt" id="dName"></div></div>
@@ -156,7 +157,7 @@ table.cards td:empty{display:none}
   <div class="tw"><table id="months"></table></div>
   <h2 style="margin-top:20px">Усі операції</h2>
   <div class="tw"><table id="opsT"></table></div>
-  <div class="bar" style="margin-top:20px"><a href="vodii.html" class="lnk">← Графік поїздок</a><span style="flex:1"></span><button id="out">Вийти</button></div>
+  <div class="bar" style="margin-top:20px"><a href="vodii.html" class="lnk" id="zBack">← Графік поїздок</a><span style="flex:1"></span><button id="out">Вийти</button></div>
   <p class="small">Тут лише перегляд. Якщо бачите помилку, зверніться до бухгалтера: виправлення вноситься коригуванням, і ви побачите його тут.</p>
 </section>
 
@@ -212,6 +213,8 @@ function eff(o){if(!o||o.void)return{sal:0,cash:0};const t=T[o.type];if(!t)retur
   return{sal:(t.sal||0)*o.a,cash:(t.cash||0)*o.a}}
 
 let me=null,name='',ops={};
+/* усередині сторінки водіїв (вкладка «Мої гроші») — без власної шапки */
+if(/[?&]embed=1/.test(location.search)){$('zHead').hidden=true;$('zBack').hidden=true;document.querySelector('#gate .gcard h1').hidden=true;$('gate').style.background='var(--bg)'}
 function render(){
   const list=Object.values(ops).filter(o=>o&&o.date).sort((a,b)=>a.date.localeCompare(b.date)||(a.at||0)-(b.at||0));
   let sal=0,cash=0,pend=0;list.forEach(o=>{const e=eff(o);sal+=e.sal;cash+=e.cash;if(o.type==='fine'&&o.status==='pending'&&!o.void)pend+=o.a});

@@ -255,6 +255,15 @@ table.cards td:empty{display:none}
       </form>
       <span class="small">Директор і бухгалтер вносять усі операції. Додавати людей до фінансів може лише директор. Менеджери з графіка та водії фінансів не бачать.</span>
     </div>
+    <div class="card" style="display:grid;gap:12px">
+      <h2 style="margin:0">Доступ водіїв: «Мої гроші»</h2>
+      <span class="small" style="font-size:14px">Водій входить через Google на сторінці <a id="moiLink" href="zarplata.html" style="color:var(--hiTxt)">zarplata.html</a> і бачить лише свої нарахування, аванси, штрафи, кошти на рейс і борг. Нічого змінити не може.</span>
+      <div class="tlist" id="lnkList"></div>
+      <form class="form" id="lnkAdd">
+        <div class="row2"><label>Водій<select id="lnkDrv"></select></label><label>Його Google-email<input id="lnkMail" type="email" maxlength="80" placeholder="email@gmail.com"></label></div>
+        <button class="pri" type="submit">Привʼязати</button>
+      </form>
+    </div>
   </div>
 </section>
 
@@ -378,7 +387,7 @@ function eff(o){
   return{sal:(t.sal||0)*o.a,cash:(t.cash||0)*o.a}}
 
 /* ---- стан ---- */
-let closed={},me=null,myRole=null,ops={},trips={},drivers=[],settings={},admins={},logs={},tab='dash';
+let links={},closed={},me=null,myRole=null,ops={},trips={},drivers=[],settings={},admins={},logs={},tab='dash';
 let pFrom,pTo,curDrv=null;
 const DEFS={rates:{b16:0,b40:0,b48:0,b0:0},countBack:false};
 const S=()=>({rates:{...DEFS.rates,...(settings.rates||{})},countBack:!!settings.countBack});
@@ -661,7 +670,14 @@ function renderSet(){
   $('meMail').textContent=me?me.email:'';$('meRole').textContent=ROLE[myRole]||'';
   const mk=me?ekey(me.email):'';
   $('admList').innerHTML=Object.entries(admins).map(([k,a])=>`<div class="ti"><span style="overflow-wrap:anywhere">${esc(a.email)}${k===mk?' <span class="small">(ви)</span>':''}<br><span class="small">${ROLE[a.role]||a.role}</span></span>${myRole==='director'&&k!==mk?`<button class="danger" data-k="${esc(k)}">Прибрати</button>`:'<span></span>'}</div>`).join('');
-  document.querySelectorAll('.dirOnly').forEach(x=>x.classList.toggle('hide',myRole!=='director'))}
+  document.querySelectorAll('.dirOnly').forEach(x=>x.classList.toggle('hide',myRole!=='director'));
+  const cd=$('lnkDrv').value;$('lnkDrv').innerHTML=allDrivers().map(n=>`<option>${esc(n)}</option>`).join('');if(cd)$('lnkDrv').value=cd;
+  $('lnkList').innerHTML=Object.entries(links).sort((a,b)=>String(a[1]).localeCompare(String(b[1]),'uk')).map(([k,n])=>`<div class="ti"><span style="overflow-wrap:anywhere">${esc(n)}<br><span class="small">${esc(k.replace(/,/g,'.'))}</span></span><button class="danger" data-lk="${esc(k)}">Прибрати</button></div>`).join('')||'<span class="small">Ще жоден водій не привʼязаний.</span>'}
+$('lnkAdd').addEventListener('submit',async e=>{e.preventDefault();const m=$('lnkMail').value.trim().toLowerCase(),d=$('lnkDrv').value;
+  if(!d){setStatus('Спершу додайте водіїв у графіку.',true);return}if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){setStatus('Перевірте email.',true);return}
+  if(await write({['finance/links/'+ekey(m)]:d},'driver-access','',`Водію ${d} відкрито «Мої гроші» для ${m}`))$('lnkMail').value=''});
+$('lnkList').onclick=async e=>{const b=e.target.closest('[data-lk]');if(!b)return;const k=b.dataset.lk,n=links[k],m=k.replace(/,/g,'.');if(!confirm(`Закрити доступ «Мої гроші» для ${m} (${n})?`))return;
+  await write({['finance/links/'+k]:null},'driver-access','',`Закрито «Мої гроші» для ${m} (${n})`)};
 $('rateForm').addEventListener('submit',async e=>{e.preventDefault();const r={};
   for(const b of ['16','40','48','0']){const v=$('r'+b).value.trim();const k=v?toK(v):0;if(!(k>=0)){setStatus('Перевірте ставку для автобуса '+(b==='0'?'без типу':b),true);return}r['b'+b]=k}
   const val={rates:r,countBack:$('rBack').checked};
@@ -702,6 +718,7 @@ function start(){if(started)return;started=true;
   Store.on('finance/admins',v=>{admins=v||{};const a=me&&admins[ekey(me.email)];myRole=a?a.role:myRole;render()});
   Store.on('finance/log',v=>{logs=v||{};render()});
   Store.on('finance/closed',v=>{closed=v||{};render()});
+  Store.on('finance/links',v=>{links=v||{};render()});
   Store.on('maxbus/trips',v=>{trips=v||{};render()});
   Store.on('maxbus/drivers',v=>{drivers=(Array.isArray(v)?v:v?Object.values(v):[]).filter(Boolean);render()})}
 fillMonths();setMonth(today().slice(0,7));render();gate('load');

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Max Bus — мої гроші</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#eda942">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1f1f1f);--bar:light-dark(#fdf3e2,#272320);--ink:light-dark(#1f1f1f,#e3e3e3);--mute:light-dark(#5f6368,#9aa0a6);--line:light-dark(#dadce0,#3c4043);--soft:light-dark(#f1f3f4,#2a2a2c);--hi:light-dark(#e9a23b,#eda942);--hiInk:#1b1b1b;--hiTxt:light-dark(#a8650a,#f0b65e);--bad:light-dark(#c5221f,#f28b82);--good:light-dark(#137333,#81c995)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Roboto,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom,0px)}
+.band{padding:clamp(16px,2.5vw,32px) max(2vw,12px);max-width:1600px;margin:0 auto}
+h2{font-size:20px;margin:0 0 12px;font-weight:500}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:999px;border:1px solid var(--line);background:transparent;padding:0 16px}
+button:hover{background:var(--soft)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--hi);outline-offset:1px}
+.pri{background:var(--hi);color:var(--hiInk);border-color:var(--hi);font-weight:500}.pri:hover{background:var(--hi);opacity:.9}
+.danger{color:var(--bad)}
+select,input,textarea{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:6px 10px;width:100%}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;line-height:30px}
+input[type=checkbox]{width:20px;min-height:20px;height:20px}
+.small{font-size:13px;color:var(--mute)}
+.app{background:var(--bar);padding:calc(10px + env(safe-area-inset-top,0px)) max(2vw,12px) 0}
+.ab{display:flex;align-items:center;gap:12px;max-width:1240px;margin:0 auto}
+.logo{width:52px;height:52px;border-radius:50%;flex:none;background:#fff;box-shadow:0 0 0 2px #1b1b1b}
+.ttl{flex:1;display:grid;line-height:1.1}
+.brand{font-size:13px;color:var(--mute);font-weight:500}
+.mt{font-size:clamp(24px,5vw,30px);font-weight:400}
+.tabs{display:flex;gap:8px;max-width:1240px;margin:10px auto 0;overflow-x:auto;scrollbar-width:none;padding-bottom:12px}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;min-height:40px;font-weight:500}
+.tabs button[aria-selected=true]{background:#1b1b1b;color:#fff;border-color:#1b1b1b}
+.status{font-size:13px;color:var(--mute);padding:6px max(4vw,16px);max-width:1240px;margin:0 auto;min-height:28px}
+.status.warn{color:var(--bad)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar .lab{font-size:14px;color:var(--mute)}
+.bar input[type=date]{width:auto}
+.chip{min-height:40px;border-radius:8px;padding:0 14px;font-size:15px}
+.chip[aria-pressed=true]{background:color-mix(in srgb,var(--hi) 30%,transparent);border-color:var(--hi)}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}
+.kpi{border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:2px}
+.kpi .v{font-size:24px;font-weight:500;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:14px;color:var(--mute)}
+.kpi.owe .v{color:var(--hiTxt)}.kpi.bad .v{color:var(--bad)}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th{font-size:12.5px;line-height:1.25;white-space:normal;vertical-align:bottom;color:var(--mute);font-weight:500;background:var(--soft);position:sticky;top:0}
+td button{min-height:36px;padding:0 12px;font-size:14px}
+td .small,td .miss{white-space:normal}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--bg)}
+th:first-child{background:var(--soft)}
+tr:last-child td{border-bottom:0}
+tfoot td{font-weight:500;background:var(--soft)}
+tfoot td:first-child{background:var(--soft)}
+td.l,th.l{text-align:left;white-space:normal}
+.lnk{border:0;background:transparent;padding:0;min-height:0;color:var(--hiTxt);text-decoration:underline;text-align:left;font-weight:500;border-radius:0}
+.lnk:hover{background:transparent}
+.pos{color:var(--hiTxt)}.neg{color:var(--bad)}.zero{color:var(--good)}
+.void td{opacity:.45;text-decoration:line-through}
+.void td.keep{text-decoration:none;opacity:1}
+.tag{display:inline-block;font-size:12px;border-radius:6px;padding:1px 6px;border:1px solid var(--line);color:var(--mute);margin-left:6px;text-decoration:none}
+.tag.pend{border-color:var(--hi);color:var(--hiTxt)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start}
+.form{display:grid;gap:10px}
+.form label,.fl{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,calc(100% - 24px));max-height:calc(100svh - 40px);overflow:auto;background:var(--bg);color:var(--ink);box-shadow:0 10px 40px rgba(0,0,0,.3)}
+dialog.wide{width:min(1100px,calc(100% - 24px))}
+dialog::backdrop{background:rgba(10,12,16,.5)}
+.dlg{padding:18px;display:grid;gap:14px}
+.dlg h3{margin:0;font-size:22px;font-weight:500}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.acts .l{margin-right:auto}
+.tchips{display:flex;flex-wrap:wrap;gap:6px}
+.tchips .chip{min-height:38px;padding:0 12px;font-size:14px}
+.ti{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;border-radius:12px;padding:10px 12px;border:1px solid var(--line)}
+.tlist{display:grid;gap:8px}
+.hide{display:none!important}
+.gate{position:fixed;inset:0;z-index:50;background:var(--bar);display:grid;place-items:center;padding:24px 16px}
+.gcard{width:min(420px,100%);display:grid;gap:16px;justify-items:center;text-align:center}
+.gcard .logo{width:120px;height:120px;box-shadow:0 0 0 3px #1b1b1b}
+.gcard h1{font-size:28px;font-weight:500;margin:4px 0 0;line-height:1.15}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:52px;border-radius:999px;background:#fff;color:#1f1f1f;border:1px solid #c7c7c7;font-weight:500;font-size:17px}
+.gbtn:hover{background:#f6f6f6}
+.linkb{border:0;background:transparent;color:var(--hiTxt);text-decoration:underline;min-height:44px}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
+.bal{border-radius:12px;background:var(--soft);padding:12px 14px;display:grid;gap:2px}
+.bal .v{font-size:22px;font-weight:500;font-variant-numeric:tabular-nums}
+.miss{color:var(--bad);font-size:12px}
+/* таблиця, що не вміщається по ширині, показується картками */
+  table.cards,table.cards tbody,table.cards tfoot,table.cards tr,table.cards td{display:block}
+table.cards thead{display:none}
+table.cards tr{border-bottom:1px solid var(--line);padding:6px 0}
+table.cards td{border:0;display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:3px 12px;white-space:normal;text-align:right;position:static}
+table.cards td::before{content:attr(data-l);color:var(--mute);font-size:13px;text-align:left}
+table.cards td:first-child{font-weight:500}
+table.cards td:first-child::before,table.cards td[data-l=""]::before{content:none}
+table.cards td:empty{display:none}
+.tw:has(table.cards){overflow-x:visible}
+
+.ptitle{display:none}
+@media print{
+  body.printing>*:not(#t-rep){display:none!important}
+  body.printing .noprint{display:none!important}
+  body.printing .ptitle{display:block}
+  body.printing .tw{overflow:visible;border:0}
+  body.printing th,body.printing td{position:static!important;padding:4px 6px;font-size:11px;white-space:normal}
+  body.printing #t-rep{padding:0;max-width:none}
+  @page{size:A4 landscape;margin:12mm}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="gate" id="gate">
+  <div class="gcard">
+    <img class="logo" alt="Max Bus" src="icon.png">
+    <h1>Мої гроші</h1>
+    <div id="gLoad" class="small">Завантаження…</div>
+    <div id="gIn" class="hide" style="display:grid;gap:12px;width:100%">
+      <span class="small" style="font-size:15px">Тут водій бачить свою зарплату, аванси, штрафи, кошти на рейс і борг. Увійдіть Google-акаунтом, який ви дали директору.</span>
+      <button class="gbtn" id="gSign">Увійти через Google</button>
+    </div>
+    <div id="gNo" class="hide" style="display:grid;gap:12px;width:100%">
+      <span style="font-size:16px">Email <b id="gMail" style="font-weight:500"></b> ще не привʼязаний до водія.</span>
+      <span class="small" style="font-size:15px">Попросіть директора або бухгалтера додати цей email у фінансах: «Налаштування» → «Доступ водіїв».</span>
+      <button class="gbtn" id="gOther">Увійти іншим акаунтом</button>
+    </div>
+  </div>
+</div>
+
+<header class="app">
+  <div class="ab">
+    <img class="logo" alt="" src="icon.png">
+    <div class="ttl"><span class="brand">Max Bus · мої гроші</span><div class="mt" id="dName"></div></div>
+  </div>
+  <div style="height:12px"></div>
+</header>
+<div class="status" id="status">Завантаження…</div>
+
+<section class="band">
+  <div class="split" id="bal"></div>
+  <p class="small" id="note"></p>
+  <div class="bar" style="margin:8px 0 12px"><span class="lab">Показати:</span><select id="per" style="width:auto"></select></div>
+  <h2>Рух коштів по місяцях</h2>
+  <div class="tw"><table id="months"></table></div>
+  <h2 style="margin-top:20px">Усі операції</h2>
+  <div class="tw"><table id="opsT"></table></div>
+  <div class="bar" style="margin-top:20px"><a href="vodii.html" class="lnk">← Графік поїздок</a><span style="flex:1"></span><button id="out">Вийти</button></div>
+  <p class="small">Тут лише перегляд. Якщо бачите помилку, зверніться до бухгалтера: виправлення вноситься коригуванням, і ви побачите його тут.</p>
+</section>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+{
+/* ===== Max Bus · мої гроші (кабінет водія, лише перегляд) ===== */
+let FIREBASE_CONFIG=null;
+async function loadConfig(){
+  if(FIREBASE_CONFIG||location.protocol==='file:')return;
+  try{const r=await fetch('firebase-config.txt',{cache:'no-store'});if(!r.ok)return;const t=await r.text();const o={};
+    for(const m of t.matchAll(/([A-Za-z]+)\s*:\s*["']([^"']*)["']/g))o[m[1]]=m[2];
+    if(o.apiKey&&o.projectId)FIREBASE_CONFIG=o}catch(e){}
+}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ekey=e=>String(e||'').toLowerCase().replace(/\./g,',');
+const MON=['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
+const monName=m=>{const [y,mm]=m.split('-').map(Number);return MON[mm-1]+' '+y};
+const fmtD=k=>{if(!k)return'';const [y,m,d]=k.split('-');return `${d}.${m}.${y}`};
+const money=k=>(k/100).toLocaleString('uk-UA',{minimumFractionDigits:2,maximumFractionDigits:2})+' ₴';
+const cls=v=>v>0?'pos':v<0?'neg':'zero';
+function setStatus(t,warn){const s=$('status');s.textContent=t;s.className='status'+(warn?' warn':'')}
+
+/* ---- сховище: лише читання своїх операцій ---- */
+const Store=(()=>{let fb=null;const local={data:{}};
+  return{mode:'none',
+    async init(){await loadConfig();
+      if(FIREBASE_CONFIG&&window.firebase){try{firebase.initializeApp(FIREBASE_CONFIG);fb=firebase.database();this.mode='fb';return}catch(e){console.log('[moi] firebase',e)}}
+      this.mode='local';try{local.data=JSON.parse(localStorage.getItem('maxbus-demo2')||'{}')}catch(e){}
+      setStatus('Демо-режим: базу не підключено.',true)},
+    get(path){if(this.mode==='fb')return fb.ref(path).once('value').then(s=>s.val());return Promise.resolve(path.split('/').reduce((a,k)=>a==null?a:a[k],local.data)??null)},
+    /* сервер віддає водієві лише операції з його іменем (так перевіряють правила бази) */
+    myOps(name,cb,err){if(this.mode==='fb'){fb.ref('finance/ops').orderByChild('driver').equalTo(name).on('value',s=>cb(s.val()),err);return}
+      const all=(local.data.finance||{}).ops||{};setTimeout(()=>cb(Object.fromEntries(Object.entries(all).filter(([,o])=>o&&o.driver===name))),0)},
+    authOn(cb){if(this.mode==='fb'){firebase.auth().onAuthStateChanged(u=>cb(u&&u.email?{email:u.email.toLowerCase()}:null));return}
+      let u=null;try{u=JSON.parse(localStorage.getItem('maxbus-demo-user')||'null')}catch(e){}this._cb=cb;setTimeout(()=>cb(u),0)},
+    signIn(){if(this.mode==='fb'){const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+        return firebase.auth().signInWithPopup(p).catch(e=>{if(/popup|operation-not-supported/.test(e.code||''))return firebase.auth().signInWithRedirect(p);setStatus('Не вдалося увійти: '+(e.message||e.code),true)})}
+      const u={email:'driver@gmail.com'};try{localStorage.setItem('maxbus-demo-user',JSON.stringify(u))}catch(e){}this._cb&&this._cb(u);return Promise.resolve()},
+    signOut(){if(this.mode==='fb')return firebase.auth().signOut().then(()=>location.reload());try{localStorage.removeItem('maxbus-demo-user')}catch(e){}location.reload()}}})();
+
+/* ---- ті самі правила обліку, що й у фінансах ---- */
+const T={accrual:{n:'Нарахування за рейс',sal:+1},bonus:{n:'Премія / додаткове нарахування',sal:+1},advance:{n:'Аванс',sal:-1},payout:{n:'Виплата зарплати',sal:-1},
+  fine:{n:'Штраф',sal:-1},issue:{n:'Видано кошти на рейс',cash:+1},expense:{n:'Витрата за чеком',cash:-1},ret:{n:'Повернення залишку коштів',cash:-1},
+  withhold:{n:'Залишок коштів утримано із зарплати',sal:-1,cash:-1},adj:{n:'Коригування',signed:true},open:{n:'Початковий залишок',signed:true}};
+const CAT={parking:'Паркування',toll:'Платні дороги',wash:'Мийка',other:'Інші витрати'};
+function eff(o){if(!o||o.void)return{sal:0,cash:0};const t=T[o.type];if(!t)return{sal:0,cash:0};
+  if(o.type==='fine'&&o.status!=='confirmed')return{sal:0,cash:0};
+  if(t.signed)return o.acc==='cash'?{sal:0,cash:o.a}:{sal:o.a,cash:0};
+  return{sal:(t.sal||0)*o.a,cash:(t.cash||0)*o.a}}
+
+let me=null,name='',ops={};
+function render(){
+  const list=Object.values(ops).filter(o=>o&&o.date).sort((a,b)=>a.date.localeCompare(b.date)||(a.at||0)-(b.at||0));
+  let sal=0,cash=0,pend=0;list.forEach(o=>{const e=eff(o);sal+=e.sal;cash+=e.cash;if(o.type==='fine'&&o.status==='pending'&&!o.void)pend+=o.a});
+  $('bal').innerHTML=`<div class="bal"><span class="small">Зарплата</span><span class="v ${cls(sal)}">${money(Math.abs(sal))}</span><span class="small">${sal>0?'компанія винна вам':sal<0?'ви винні компанії':'розрахунки закриті'}</span></div>`+
+    `<div class="bal"><span class="small">Кошти на рейс у вас на руках</span><span class="v ${cash>0?'pos':''}">${money(Math.abs(cash))}</span><span class="small">${cash>0?'треба відзвітувати чеками або повернути':cash<0?'ви витратили більше, ніж видали: компанія компенсує':'все звітовано'}</span></div>`+
+    (pend?`<div class="bal"><span class="small">Штрафи на розгляді</span><span class="v">${money(pend)}</span><span class="small">ще не враховані, доки їх не підтвердять</span></div>`:'');
+  $('note').textContent='Залишки — станом на сьогодні, з урахуванням усіх операцій.';
+  /* по місяцях */
+  const byM={};list.forEach(o=>{const m=o.date.slice(0,7),e=eff(o),r=byM[m]||(byM[m]={acc:0,bon:0,adv:0,pay:0,fine:0,oth:0,ci:0,co:0});
+    if(o.void)return;
+    if(o.type==='accrual')r.acc+=o.a;else if(o.type==='bonus')r.bon+=o.a;else if(o.type==='advance')r.adv+=o.a;else if(o.type==='payout')r.pay+=o.a;
+    else if(o.type==='fine'){if(o.status==='confirmed')r.fine+=o.a}else r.oth+=e.sal;
+    if(e.cash>0)r.ci+=e.cash;else r.co-=e.cash});
+  let s0=0;const ms=Object.keys(byM).sort();const rows=ms.map(m=>{const r=byM[m],s1=s0+r.acc+r.bon-r.adv-r.pay-r.fine+r.oth;const h=`<tr><td>${monName(m)}</td><td>${money(s0)}</td><td>${money(r.acc)}</td><td>${money(r.bon)}</td><td>${money(r.adv)}</td><td>${money(r.pay)}</td><td>${money(r.fine)}</td><td>${money(r.oth)}</td><td class="${cls(s1)}"><b style="font-weight:500">${money(s1)}</b></td><td>${money(r.ci)}</td><td>${money(r.co)}</td></tr>`;s0=s1;return h}).reverse();
+  $('months').innerHTML=`<thead><tr><th>Місяць</th><th>Залишок на початок</th><th>Нараховано за рейси</th><th>Премії</th><th>Аванси</th><th>Виплати</th><th>Штрафи</th><th>Коригування</th><th>Залишок на кінець</th><th>Кошти на рейс: видано</th><th>Звітовано / повернуто</th></tr></thead><tbody>${rows.join('')||'<tr><td colspan="11" class="l small">Операцій ще немає.</td></tr>'}</tbody>`;
+  /* фільтр */
+  const cur=$('per').value;$('per').innerHTML='<option value="">Усі місяці</option>'+ms.slice().reverse().map(m=>`<option value="${m}">${monName(m)}</option>`).join('');
+  $('per').value=ms.includes(cur)?cur:(cur===''&&$('per').dataset.set?'':(ms[ms.length-1]||''));
+  const pm=$('per').value;
+  const sv=v=>v?`<span class="${v>0?'pos':'neg'}">${v>0?'+':''}${money(v)}</span>`:'';
+  $('opsT').innerHTML=`<thead><tr><th>Дата</th><th class="l">Операція</th><th>Зарплата</th><th>Кошти на рейс</th><th class="l">Деталі</th></tr></thead><tbody>`+
+    (list.filter(o=>!pm||o.date.startsWith(pm)).reverse().map(o=>{const e=eff(o),t=T[o.type]||{n:o.type};
+      const st=o.void?'<span class="tag">скасовано</span>':o.type==='fine'?(o.status==='confirmed'?'':o.status==='cancelled'?'<span class="tag">скасовано</span>':'<span class="tag pend">на розгляді</span>'):'';
+      const det=[o.cat?CAT[o.cat]:'',o.note,o.doc?'чек: '+o.doc:'',o.void&&o.void.reason?'причина скасування: '+o.void.reason:''].filter(Boolean).map(esc).join(' · ');
+      const pendFine=o.type==='fine'&&o.status==='pending'&&!o.void;
+      return`<tr class="${o.void||(o.type==='fine'&&o.status==='cancelled')?'void':''}"><td>${fmtD(o.date)}</td><td class="l">${esc(t.n)}${st}</td><td>${pendFine?`<span class="small">(−${money(o.a)})</span>`:sv(e.sal)}</td><td>${sv(e.cash)}</td><td class="l small">${det}</td></tr>`}).join('')||'<tr><td colspan="5" class="l small">Операцій немає.</td></tr>')+'</tbody>';
+  labelTables()}
+$('per').onchange=()=>{$('per').dataset.set='1';render()};
+function labelTables(){document.querySelectorAll('.tw table').forEach(t=>{const hs=[...t.querySelectorAll('thead th')].map(h=>h.textContent.trim());
+  t.querySelectorAll('tbody tr').forEach(r=>[...r.children].forEach((c,i)=>{c.dataset.l=c.colSpan>1?'':(hs[i]||'')}));
+  t.classList.remove('cards');const w=t.parentElement;if(w.offsetParent&&w.scrollWidth>w.clientWidth+2)t.classList.add('cards')})}
+let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(labelTables,150)});
+
+function gate(st){$('gate').classList.toggle('hide',!st);['load','in','no'].forEach(s=>$('g'+s[0].toUpperCase()+s.slice(1)).classList.toggle('hide',st!==s))}
+$('gSign').onclick=()=>Store.signIn();$('gOther').onclick=()=>Store.signOut();$('out').onclick=()=>Store.signOut();
+gate('load');
+Store.init().then(()=>Store.authOn(async u=>{
+  me=u;if(!u){gate('in');return}
+  let n=null;try{n=await Store.get('finance/links/'+ekey(u.email))}catch(e){}
+  if(!n){$('gMail').textContent=u.email;gate('no');return}
+  name=n;$('dName').textContent=n;gate(null);setStatus('');
+  Store.myOps(n,v=>{ops=v||{};render()},e=>{console.log('[moi] read',e);setStatus('Немає доступу до даних. Зверніться до директора.',true)})}));
+}
+</script>
+</body>
+</html>

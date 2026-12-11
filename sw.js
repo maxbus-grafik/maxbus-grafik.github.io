@@ -1,5 +1,5 @@
 /* Max Bus: робота сторінки водіїв без інтернету */
-var CACHE = 'maxbus-v1';
+var CACHE = 'maxbus-v2';
 var CORE = ['vodii.html', 'icon.png', 'firebase-config.txt', 'offline.js'];
 
 self.addEventListener('install', function (e) {
@@ -35,7 +35,8 @@ self.addEventListener('fetch', function (e) {
   }
 
   // Свої файли: спершу з інтернету (щоб оновлення приходили), без інтернету — збережена копія.
-  e.respondWith(fetch(req).then(function (res) {
+  // no-cache: браузер щоразу перевіряє на сервері, чи є новіша версія (не чекає 10 хвилин).
+  e.respondWith(fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then(function (res) {
     if (res.ok) {
       var copy = res.clone();
       caches.open(CACHE).then(function (c) { c.put(req, copy); });

@@ -1,0 +1,67 @@
+{
+  "rules": {
+    "maxbus": {
+      "trips": {
+        ".read": true,
+        ".write": "auth!=null&&root.child('maxbus/editors/'+auth.token.email.toLowerCase().replace('.',',')).exists()"
+      },
+      "drivers": {
+        ".read": true,
+        ".write": "auth!=null&&root.child('maxbus/editors/'+auth.token.email.toLowerCase().replace('.',',')).exists()"
+      },
+      "m_q7x2kd94vr": {
+        ".read": "auth!=null&&(root.child('maxbus/editors/'+auth.token.email.toLowerCase().replace('.',',')).exists()||root.child('maxbus/viewers/'+auth.token.email.toLowerCase().replace('.',',')).exists())",
+        ".write": "auth!=null&&root.child('maxbus/editors/'+auth.token.email.toLowerCase().replace('.',',')).exists()"
+      },
+      "editors": {
+        ".read": "auth!=null&&root.child('maxbus/editors/'+auth.token.email.toLowerCase().replace('.',',')).exists()",
+        ".write": "auth!=null&&(!data.exists()||root.child('maxbus/editors/'+auth.token.email.toLowerCase().replace('.',',')).exists())",
+        "$e": {
+          ".read": "auth!=null&&auth.token.email.toLowerCase().replace('.',',')==$e"
+        }
+      },
+      "viewers": {
+        ".read": "auth!=null&&root.child('maxbus/editors/'+auth.token.email.toLowerCase().replace('.',',')).exists()",
+        ".write": "auth!=null&&root.child('maxbus/editors/'+auth.token.email.toLowerCase().replace('.',',')).exists()",
+        "$v": {
+          ".read": "auth!=null&&auth.token.email.toLowerCase().replace('.',',')==$v"
+        }
+      }
+    },
+    "finance": {
+      ".read": "auth != null && auth.token.email_verified == true && root.child('finance/admins/' + auth.token.email.toLowerCase().replace('.', ',')).exists()",
+      "admins": {
+        ".write": "auth != null && auth.token.email_verified == true && root.child('finance/admins/' + auth.token.email.toLowerCase().replace('.', ',') + '/role').val() == 'director' || (auth != null && auth.token.email_verified == true && !data.exists() && root.child('maxbus/editors/' + auth.token.email.toLowerCase().replace('.', ',')).exists() && newData.child(auth.token.email.toLowerCase().replace('.', ',')).child('role').val() == 'director')",
+        "$k": {
+          ".validate": "newData.hasChildren(['email', 'role']) && (newData.child('role').val() == 'director' || newData.child('role').val() == 'accountant')"
+        }
+      },
+      "settings": {
+        ".write": "auth != null && auth.token.email_verified == true && root.child('finance/admins/' + auth.token.email.toLowerCase().replace('.', ',')).exists()"
+      },
+      "closed": {
+        "$m": {
+          ".write": "auth != null && auth.token.email_verified == true && root.child('finance/admins/' + auth.token.email.toLowerCase().replace('.', ',') + '/role').val() == 'director'"
+        }
+      },
+      "log": {
+        "$id": {
+          ".write": "auth != null && auth.token.email_verified == true && root.child('finance/admins/' + auth.token.email.toLowerCase().replace('.', ',')).exists() && !data.exists()",
+          ".validate": "newData.hasChildren(['at', 'by', 'text']) && newData.child('by').val() == auth.token.email.toLowerCase()"
+        }
+      },
+      "ops": {
+        "$id": {
+          ".write": "auth != null && auth.token.email_verified == true && root.child('finance/admins/' + auth.token.email.toLowerCase().replace('.', ',')).exists() && !data.exists() && newData.child('by').val() == auth.token.email.toLowerCase() && !root.child('finance/closed/' + newData.child('date').val().substring(0, 7)).exists()",
+          ".validate": "newData.hasChildren(['type', 'driver', 'date', 'a', 'by', 'at']) && newData.child('a').isNumber() && newData.child('date').isString() && newData.child('date').val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/)",
+          "void": {
+            ".write": "auth != null && auth.token.email_verified == true && root.child('finance/admins/' + auth.token.email.toLowerCase().replace('.', ',')).exists() && !data.exists() && newData.exists() && !root.child('finance/closed/' + data.parent().child('date').val().substring(0, 7)).exists()"
+          },
+          "status": {
+            ".write": "auth != null && auth.token.email_verified == true && root.child('finance/admins/' + auth.token.email.toLowerCase().replace('.', ',')).exists() && data.val() == 'pending' && (newData.val() == 'confirmed' || newData.val() == 'cancelled') && !root.child('finance/closed/' + data.parent().child('date').val().substring(0, 7)).exists()"
+          }
+        }
+      }
+    }
+  }
+}

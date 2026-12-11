@@ -138,6 +138,7 @@ table.cards td:empty{display:none}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<link rel="stylesheet" href="apple.css">
 </head>
 <body>
 <div class="gate" id="gate">
@@ -838,5 +839,6 @@ Store.init().then(()=>Store.authOn(async u=>{
   myRole=a.role;gate(null);start();render()}));
 }
 </script>
+<script src="ios-ui.js"></script>
 </body>
 </html>

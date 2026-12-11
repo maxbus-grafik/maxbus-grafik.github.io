@@ -132,6 +132,7 @@ dialog::backdrop{background:rgba(10,12,16,.5)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 [hidden]{display:none!important}
 </style>
+<link rel="stylesheet" href="apple.css">
 </head>
 <body>
 <header class="app">
@@ -326,5 +327,6 @@ Store.on('maxbus/drivers',v=>{drivers=Array.isArray(v)?v.filter(Boolean):v?Objec
 
 }
 </script>
+<script src="ios-ui.js"></script>
 </body>
 </html>

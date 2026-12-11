@@ -109,6 +109,10 @@ dialog::backdrop{background:rgba(10,12,16,.5)}
 .ti .ar{font-size:22px;line-height:1;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;color:#fff;background:var(--bx);font-weight:700}
 .ti .ar.b16{background:var(--b16)}.ti .ar.b40{background:var(--b40)}.ti .ar.b48{background:var(--b48)}
 .ti b{font-weight:500}
+.fleet{display:grid;gap:8px}
+.bus{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:4px 4px 4px 12px;min-height:44px}
+.bus .pl{font-weight:500;letter-spacing:.02em}
+.bx{border:0;background:transparent;min-height:34px;padding:0 8px;color:var(--mute)}
 .banner{max-width:1240px;margin:12px auto 0;padding:12px 16px;border-radius:12px;background:color-mix(in srgb,var(--hi) 25%,var(--bg));display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .hide{display:none!important}
 .ro .eo{display:none!important}
@@ -228,6 +232,13 @@ dialog::backdrop{background:rgba(10,12,16,.5)}
       <span class="small">Щоб прибрати водія, натисніть на його імʼя. Його старі поїздки залишаться.</span>
     </div>
   </div>
+  <div class="card eo" style="margin-top:16px;display:grid;gap:10px">
+    <h2 style="margin:0">Автобуси</h2>
+    <span class="small" style="font-size:14px">Список вашого автопарку. Кількість місць ставиться в самій поїздці, як і раніше, а конкретний автобус можна призначити пізніше: відкрийте поїздку й виберіть його.</span>
+    <div class="banner hide" id="busSeed" style="margin:0"><span>Додати 6 автобусів з вашого списку (Volvo, Setra, Mercedes Tourismo і три Mercedes-Sprinter)?</span><button class="pri" type="button" id="busSeedGo">Додати</button></div>
+    <div class="fleet" id="busList"></div>
+    <form class="bar" id="busAdd" style="margin:0"><input id="busPlate" maxlength="16" placeholder="Номер, напр. CA 4102 KT" style="flex:1 1 160px" autocomplete="off"><input id="busModel" maxlength="40" placeholder="Марка" style="flex:1 1 140px" autocomplete="off"><button class="pri" type="submit" style="flex:none">Додати</button></form>
+  </div>
 </section>
 
 <section class="band" style="padding-bottom:120px">
@@ -278,8 +289,9 @@ dialog::backdrop{background:rgba(10,12,16,.5)}
     <div class="row2 dates"><label class="fl">Дата<input type="date" id="trDate" required></label><label class="fl">Час<input type="time" id="trTime"></label></div>
     <div class="fl">Напрям<div class="tchips" id="trDir">
       <button type="button" class="chip" data-v="out">→ Виїзд</button><button type="button" class="chip" data-v="back">← Повернення</button></div></div>
-    <div class="fl">Автобус<div class="tchips" id="trBus">
+    <div class="fl">Автобус, місць<div class="tchips" id="trBus">
       <button type="button" class="chip" data-v="16">16</button><button type="button" class="chip" data-v="40">40</button><button type="button" class="chip" data-v="48">48</button><button type="button" class="chip" data-v="">не вказано</button></div></div>
+    <div class="fl">Який автобус виконує рейс <span class="small">(можна вказати пізніше)</span><div class="tchips" id="trFleet"></div><span class="small" id="trFleetNote"></span></div>
     <div class="fl">Водії<div class="tchips" id="trDrv"></div></div>
     <label class="fl">Маршрут<input id="trRoute" maxlength="80" placeholder="Напр.: Київ — Варшава"></label>
     <label class="fl">Примітка<input id="trNote" maxlength="200"></label>
@@ -379,20 +391,23 @@ function setupNav(onChange){
 }
 
 /* ---- trips ---- */
-let trips={};let drivers=[];
+let trips={};let drivers=[];let buses={};
+const plateShort=p=>{const m=String(p||'').match(/\d{3,4}/);return m?m[0]:String(p||'')};
 const busCls=b=>['16','40','48'].includes(String(b))?'b'+b:'';
 const tripsOn=k=>Object.entries(trips).filter(([,t])=>t&&t.date===k).sort((a,b)=>(a[1].dir===b[1].dir?0:a[1].dir==='out'?-1:1)||String(a[1].time||'').localeCompare(String(b[1].time||'')));
 const arrow=t=>t.dir==='back'?'←':'→';
 function tripChip(t,mineName){
   const ds=(t.drivers||[]).join(', ')||'?';
   const mine=mineName&&(t.drivers||[]).includes(mineName);
-  return `<span class="tr ${busCls(t.bus)}${t.dir==='back'?' back':''}${mineName?(mine?' mine':' dim'):''}">${arrow(t)}${t.bus?esc(t.bus)+' ':' '}${esc(ds)}</span>`;
+  return `<span class="tr ${busCls(t.bus)}${t.dir==='back'?' back':''}${mineName?(mine?' mine':' dim'):''}">${arrow(t)}${t.bus?esc(t.bus)+' ':' '}${t.plate?esc(plateShort(t.plate))+' · ':''}${esc(ds)}</span>`;
 }
 function tripItem(id,t,asButton){
-  const lines=[`<b>${t.dir==='back'?'Повернення':'Виїзд'}${t.time?' о '+esc(t.time):''}${t.bus?' · автобус '+esc(t.bus):''}</b>`,
+  const lines=[`<b>${t.dir==='back'?'Повернення':'Виїзд'}${t.time?' о '+esc(t.time):''}${t.plate?' · '+esc(t.plate):t.bus?' · автобус '+esc(t.bus):''}</b>`,
+    ...(t.plate?[`<span class="small">${esc([t.model,t.bus?t.bus+' місць':''].filter(Boolean).join(', '))}</span>`]:[]),
     `<span>${esc((t.drivers||[]).join(', ')||'водіїв не вказано')}</span>`];
   if(t.route)lines.push(`<span>${esc(t.route)}</span>`);
   if(t.note)lines.push(`<span class="small">${esc(t.note)}</span>`);
+  if(asButton&&!t.plate)lines.push(`<span class="small" style="color:var(--hiTxt)">Автобус ще не призначено</span>`);
   const tag=asButton?'button':'div';
   return `<${tag} class="ti" ${asButton?`data-id="${esc(id)}"`:''}><span class="ar ${busCls(t.bus)}">${arrow(t)}</span><span style="display:grid">${lines.join('')}</span></${tag}>`;
 }
@@ -539,25 +554,51 @@ $('dayAdd').onclick=()=>{$('dayDlg').close();openTrip(null,dayK)};
 $('dayList').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;$('dayDlg').close();openTrip(b.dataset.id)});
 function openTrip(id,k){if(!ready()){setStatus('Ще завантажується — спробуйте за мить.',true);return}
   trId=id;const t=id&&trips[id]?trips[id]:{date:k,dir:'out',bus:'',drivers:[],time:'',route:'',note:''};
-  trSt={dir:t.dir||'out',bus:String(t.bus||''),drivers:[...(t.drivers||[])]};
+  trSt={dir:t.dir||'out',bus:String(t.bus||''),busId:t.busId||'',plate:t.plate||'',model:t.model||'',drivers:[...(t.drivers||[])]};
   $('trTitle').textContent=id?'Змінити поїздку':'Нова поїздка';$('trDate').value=t.date;$('trTime').value=t.time||'';$('trRoute').value=t.route||'';$('trNote').value=t.note||'';
   $('trDel').classList.toggle('hide',!id);drawTrip();openD($('trDlg'))}
 function drawTrip(){
   [...$('trDir').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===trSt.dir));
+  const fl=busSorted();if(trSt.busId&&!buses[trSt.busId])fl.push([trSt.busId,{plate:trSt.plate,model:trSt.model}]);
+  $('trFleet').innerHTML=fl.map(([id,b])=>`<button type="button" class="chip" data-b="${esc(id)}" aria-pressed="${trSt.busId===id}">${esc(b.plate)}${b.model?' · '+esc(b.model):''}</button>`).join('')+`<button type="button" class="chip" data-b="" aria-pressed="${!trSt.busId}">ще не вибрано</button>`;
   [...$('trBus').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===trSt.bus));
+  $('trFleetNote').textContent=fl.length?'':'Спершу додайте автобуси у вкладці «Водії» → «Автобуси».';
   const all=[...new Set([...drivers,...trSt.drivers])];
   $('trDrv').innerHTML=all.map(n=>`<button type="button" class="chip" data-n="${esc(n)}" aria-pressed="${trSt.drivers.includes(n)}">${esc(n)}</button>`).join('')||'<span class="small">Спершу додайте водіїв у вкладці «Водії».</span>'}
 $('trDir').onclick=e=>{const b=e.target.closest('[data-v]');if(b){trSt.dir=b.dataset.v;drawTrip()}};
 $('trBus').onclick=e=>{const b=e.target.closest('[data-v]');if(b){trSt.bus=b.dataset.v;drawTrip()}};
+$('trFleet').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;const id=b.dataset.b;
+  if(!id){trSt.busId='';trSt.plate='';trSt.model=''}
+  else if(buses[id]){const x=buses[id];trSt.busId=id;trSt.plate=x.plate||'';trSt.model=x.model||''}
+  drawTrip()};
 $('trDrv').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;const n=b.dataset.n;trSt.drivers=trSt.drivers.includes(n)?trSt.drivers.filter(x=>x!==n):[...trSt.drivers,n];drawTrip()};
 $('trCancel').onclick=()=>$('trDlg').close();
 $('trDel').onclick=()=>{if(!trId)return;delete trips[trId];Store.set('maxbus/trips/'+trId,null);$('trDlg').close();render()};
 $('trForm').addEventListener('submit',e=>{e.preventDefault();if(!$('trDate').value)return;
   const id=trId||Store.newId('maxbus/trips');
   const t={date:$('trDate').value,dir:trSt.dir,bus:trSt.bus,drivers:trSt.drivers,time:$('trTime').value,route:$('trRoute').value.trim(),note:$('trNote').value.trim()};
+  if(trSt.busId){const x=buses[trSt.busId];t.busId=trSt.busId;t.plate=x?x.plate||'':trSt.plate;t.model=x?x.model||'':trSt.model}
   trips[id]=t;Store.set('maxbus/trips/'+id,t);$('trDlg').close();render()});
 $('drvAdd').addEventListener('submit',e=>{e.preventDefault();const n=$('drvName').value.trim();if(!n||!ready()||drivers.includes(n))return;drivers=[...drivers,n];Store.set('maxbus/drivers',drivers);$('drvName').value='';render()});
 $('drvList').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;drivers=drivers.filter((_,i)=>i!==+b.dataset.i);Store.set('maxbus/drivers',drivers);render()});
+
+/* ---- fleet ---- */
+const FLEET0=[['CA 4102 KT','Volvo'],['CA 5643 KH','Setra'],['CA 4002 KO','Mercedes Tourismo'],['CA 4302 KT','Mercedes-Sprinter'],['CA 4930 KB','Mercedes-Sprinter'],['CA 7842 CB','Mercedes-Sprinter']];
+const normPlate=p=>p.toUpperCase().replace(/\s+/g,' ').trim();
+function busSorted(){return Object.entries(buses).filter(([,b])=>b&&b.plate).sort((a,b)=>String(a[1].model||'').localeCompare(String(b[1].model||''))||String(a[1].plate).localeCompare(String(b[1].plate)))}
+function renderBuses(){
+  const l=busSorted();
+  $('busSeed').classList.toggle('hide',!(got.buses&&!l.length));
+  $('busList').innerHTML=l.map(([id,b])=>`<div class="bus"><span><span class="pl">${esc(b.plate)}</span>${b.model?' · '+esc(b.model):''}</span><button type="button" class="bx" data-del="${esc(id)}" title="Прибрати автобус" aria-label="Прибрати ${esc(b.plate)}">✕</button></div>`).join('')||(got.buses?'<span class="small">Автобусів ще немає. Додайте нижче.</span>':'');
+}
+$('busList').addEventListener('click',e=>{
+  const d=e.target.closest('[data-del]');if(!d)return;const id=d.dataset.del;if(!buses[id]||!confirm('Прибрати автобус '+buses[id].plate+'? Старі поїздки з ним залишаться.'))return;
+  delete buses[id];Store.set('maxbus/buses/'+id,null);renderBuses()});
+$('busAdd').addEventListener('submit',e=>{e.preventDefault();const p=normPlate($('busPlate').value);if(!p)return;
+  if(busSorted().some(([,b])=>normPlate(b.plate)===p)){setStatus('Автобус '+p+' уже є в списку.',true);return}
+  const id=Store.newId('maxbus/buses'),b={plate:p,model:$('busModel').value.trim()};buses[id]=b;Store.set('maxbus/buses/'+id,b);
+  $('busPlate').value='';$('busModel').value='';renderBuses()});
+$('busSeedGo').onclick=()=>{const map={};FLEET0.forEach(([p,m])=>{const id=Store.newId('maxbus/buses');map['maxbus/buses/'+id]={plate:p,model:m};buses[id]={plate:p,model:m}});Store.update(map);renderBuses()};
 
 /* ---- drivers link ---- */
 const drvURL=(location.protocol.startsWith('http')?location.origin+location.pathname.replace(/[^/]*$/,''):'https://finrlett.github.io/maxbus/')+'vodii.html';
@@ -615,6 +656,7 @@ function start(){if(started)return;started=true;
   Store.on(MK+'/days',v=>{days=v||{};got.days=true;render()});
   Store.on('maxbus/trips',v=>{trips=v||{};got.trips=true;render()});
   Store.on('maxbus/drivers',v=>{drivers=Array.isArray(v)?v.filter(Boolean):v?Object.values(v):[];got.drivers=true;render()});
+  Store.on('maxbus/buses',v=>{buses=v||{};got.buses=true;renderBuses()});
   if(role==='edit'){Store.on('maxbus/editors',v=>{editors=v||{};renderAcc()});Store.on('maxbus/viewers',v=>{viewers=v||{};renderAcc()})}
 }
 Store.init().then(()=>Store.authOn(async u=>{

@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Max Bus — фінанси</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#eda942">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1f1f1f);--bar:light-dark(#fdf3e2,#272320);--ink:light-dark(#1f1f1f,#e3e3e3);--mute:light-dark(#5f6368,#9aa0a6);--line:light-dark(#dadce0,#3c4043);--soft:light-dark(#f1f3f4,#2a2a2c);--hi:light-dark(#e9a23b,#eda942);--hiInk:#1b1b1b;--hiTxt:light-dark(#a8650a,#f0b65e);--bad:light-dark(#c5221f,#f28b82);--good:light-dark(#137333,#81c995)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Roboto,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom,0px)}
+.band{padding:clamp(16px,2.5vw,32px) max(4vw,16px);max-width:1240px;margin:0 auto}
+h2{font-size:20px;margin:0 0 12px;font-weight:500}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:999px;border:1px solid var(--line);background:transparent;padding:0 16px}
+button:hover{background:var(--soft)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--hi);outline-offset:1px}
+.pri{background:var(--hi);color:var(--hiInk);border-color:var(--hi);font-weight:500}.pri:hover{background:var(--hi);opacity:.9}
+.danger{color:var(--bad)}
+select,input,textarea{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:6px 10px;width:100%}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;line-height:30px}
+input[type=checkbox]{width:20px;min-height:20px;height:20px}
+.small{font-size:13px;color:var(--mute)}
+.app{background:var(--bar);padding:calc(10px + env(safe-area-inset-top,0px)) max(2vw,12px) 0}
+.ab{display:flex;align-items:center;gap:12px;max-width:1240px;margin:0 auto}
+.logo{width:52px;height:52px;border-radius:50%;flex:none;background:#fff;box-shadow:0 0 0 2px #1b1b1b}
+.ttl{flex:1;display:grid;line-height:1.1}
+.brand{font-size:13px;color:var(--mute);font-weight:500}
+.mt{font-size:clamp(24px,5vw,30px);font-weight:400}
+.tabs{display:flex;gap:8px;max-width:1240px;margin:10px auto 0;overflow-x:auto;scrollbar-width:none;padding-bottom:12px}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;min-height:40px;font-weight:500}
+.tabs button[aria-selected=true]{background:#1b1b1b;color:#fff;border-color:#1b1b1b}
+.status{font-size:13px;color:var(--mute);padding:6px max(4vw,16px);max-width:1240px;margin:0 auto;min-height:28px}
+.status.warn{color:var(--bad)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar .lab{font-size:14px;color:var(--mute)}
+.bar input[type=date]{width:auto}
+.chip{min-height:40px;border-radius:8px;padding:0 14px;font-size:15px}
+.chip[aria-pressed=true]{background:color-mix(in srgb,var(--hi) 30%,transparent);border-color:var(--hi)}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}
+.kpi{border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:2px}
+.kpi .v{font-size:24px;font-weight:500;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:14px;color:var(--mute)}
+.kpi.owe .v{color:var(--hiTxt)}.kpi.bad .v{color:var(--bad)}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+th{font-size:13px;color:var(--mute);font-weight:500;background:var(--soft);position:sticky;top:0}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--bg)}
+th:first-child{background:var(--soft)}
+tr:last-child td{border-bottom:0}
+tfoot td{font-weight:500;background:var(--soft)}
+tfoot td:first-child{background:var(--soft)}
+td.l,th.l{text-align:left;white-space:normal}
+.lnk{border:0;background:transparent;padding:0;min-height:0;color:var(--hiTxt);text-decoration:underline;text-align:left;font-weight:500;border-radius:0}
+.lnk:hover{background:transparent}
+.pos{color:var(--hiTxt)}.neg{color:var(--bad)}.zero{color:var(--good)}
+.void td{opacity:.45;text-decoration:line-through}
+.void td.keep{text-decoration:none;opacity:1}
+.tag{display:inline-block;font-size:12px;border-radius:6px;padding:1px 6px;border:1px solid var(--line);color:var(--mute);margin-left:6px;text-decoration:none}
+.tag.pend{border-color:var(--hi);color:var(--hiTxt)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start}
+.form{display:grid;gap:10px}
+.form label,.fl{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+dialog{border:0;border-radius:16px;padding:0;width:min(560px,calc(100% - 24px));max-height:calc(100svh - 40px);overflow:auto;background:var(--bg);color:var(--ink);box-shadow:0 10px 40px rgba(0,0,0,.3)}
+dialog.wide{width:min(1100px,calc(100% - 24px))}
+dialog::backdrop{background:rgba(10,12,16,.5)}
+.dlg{padding:18px;display:grid;gap:14px}
+.dlg h3{margin:0;font-size:22px;font-weight:500}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.acts .l{margin-right:auto}
+.tchips{display:flex;flex-wrap:wrap;gap:6px}
+.tchips .chip{min-height:38px;padding:0 12px;font-size:14px}
+.ti{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;border-radius:12px;padding:10px 12px;border:1px solid var(--line)}
+.tlist{display:grid;gap:8px}
+.hide{display:none!important}
+.gate{position:fixed;inset:0;z-index:50;background:var(--bar);display:grid;place-items:center;padding:24px 16px}
+.gcard{width:min(420px,100%);display:grid;gap:16px;justify-items:center;text-align:center}
+.gcard .logo{width:120px;height:120px;box-shadow:0 0 0 3px #1b1b1b}
+.gcard h1{font-size:28px;font-weight:500;margin:4px 0 0;line-height:1.15}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:52px;border-radius:999px;background:#fff;color:#1f1f1f;border:1px solid #c7c7c7;font-weight:500;font-size:17px}
+.gbtn:hover{background:#f6f6f6}
+.linkb{border:0;background:transparent;color:var(--hiTxt);text-decoration:underline;min-height:44px}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
+.bal{border-radius:12px;background:var(--soft);padding:12px 14px;display:grid;gap:2px}
+.bal .v{font-size:22px;font-weight:500;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="gate" id="gate">
+  <div class="gcard">
+    <img class="logo" alt="Max Bus" src="icon.png">
+    <h1>Фінанси Max Bus</h1>
+    <div id="gLoad" class="small">Завантаження…</div>
+    <div id="gIn" class="hide" style="display:grid;gap:12px;width:100%">
+      <span class="small" style="font-size:15px">Розділ лише для директора та бухгалтера. Увійдіть своїм Google-акаунтом.</span>
+      <button class="gbtn" id="gSign">Увійти через Google</button>
+    </div>
+    <div id="gNo" class="hide" style="display:grid;gap:12px;width:100%">
+      <span style="font-size:16px">Для <b id="gMail" style="font-weight:500"></b> доступу до фінансів немає.</span>
+      <span class="small" style="font-size:15px">Попросіть директора додати цей email у вкладці «Налаштування» фінансів.</span>
+      <button class="gbtn" id="gOther">Увійти іншим акаунтом</button>
+      <button class="linkb" id="gFirst">Я директор і налаштовую фінанси вперше</button>
+      <span class="small" id="gFirstMsg"></span>
+    </div>
+  </div>
+</div>
+
+<header class="app">
+  <div class="ab">
+    <img class="logo" alt="" src="icon.png">
+    <div class="ttl"><span class="brand">Max Bus · фінанси, зарплати, взаєморозрахунки</span><div class="mt" id="pTitle">Фінанси</div></div>
+  </div>
+  <div class="tabs" role="tablist" id="tabs">
+    <button role="tab" data-t="dash" aria-selected="true">Панель</button>
+    <button role="tab" data-t="tbl" aria-selected="false">Взаєморозрахунки</button>
+    <button role="tab" data-t="acc" aria-selected="false">Нарахування за рейси</button>
+    <button role="tab" data-t="log" aria-selected="false">Журнал змін</button>
+    <button role="tab" data-t="set" aria-selected="false">Налаштування</button>
+  </div>
+</header>
+<div class="status" id="status">Завантаження…</div>
+
+<section class="band" id="periodBar" style="padding-bottom:0">
+  <div class="bar">
+    <span class="lab">Період:</span>
+    <select id="pMonth" style="width:auto"></select>
+    <span class="lab">або з</span><input type="date" id="pFrom"><span class="lab">по</span><input type="date" id="pTo">
+  </div>
+</section>
+
+<!-- Панель -->
+<section class="band" id="t-dash">
+  <div class="kpis" id="kpis"></div>
+  <p class="small" id="kpiNote"></p>
+</section>
+
+<!-- Взаєморозрахунки -->
+<section class="band hide" id="t-tbl">
+  <div class="bar" style="margin-bottom:12px"><button class="pri" id="addOpBtn">+ Операція</button><span class="small">Натисніть на ПІБ, щоб відкрити картку водія з повною історією.</span></div>
+  <div class="tw"><table id="mainTbl"></table></div>
+  <p class="small">Зарплатний залишок: <span class="pos">плюс</span> — компанія винна водієві, <span class="neg">мінус</span> — водій винен компанії, <span class="zero">0</span> — розрахунки закриті. «Кошти на руках» — окремий облік грошей на рейси (паркування, дороги, мийка), до зарплати не входить.</p>
+</section>
+
+<!-- Нарахування -->
+<section class="band hide" id="t-acc">
+  <div class="card" style="display:grid;gap:12px">
+    <h2 style="margin:0">Нарахування зарплати за виконані рейси</h2>
+    <span class="small" style="font-size:14px">Список береться з поїздок у графіку за вибраний період (лише ті, дата яких уже минула). Сума підставляється за ставкою з «Налаштувань», її можна змінити вручну перед нарахуванням. Повторно той самий рейс тому самому водієві не нарахується.</span>
+    <div class="tw"><table id="accTbl"></table></div>
+    <div class="bar"><button class="pri" id="accGo">Нарахувати вибрані</button><span class="small" id="accMsg"></span></div>
+  </div>
+  <div class="card hide" id="accWarnBox" style="margin-top:16px;display:grid;gap:8px">
+    <h2 style="margin:0">Розбіжності з графіком</h2>
+    <span class="small" style="font-size:14px">Ці нарахування зроблено за рейси, які потім видалили з графіка або прибрали з них водія. Перевірте і, якщо треба, сторнуйте нарахування в картці водія.</span>
+    <div class="tw"><table id="accWarn"></table></div>
+  </div>
+</section>
+
+<!-- Журнал -->
+<section class="band hide" id="t-log">
+  <span class="small">Кожна дія з фінансами записується сюди. Записи журналу не можна змінити чи видалити.</span>
+  <div class="tw" style="margin-top:12px"><table id="logTbl"></table></div>
+</section>
+
+<!-- Налаштування -->
+<section class="band hide" id="t-set">
+  <div class="cols">
+    <form class="card form" id="rateForm">
+      <h2 style="margin:0">Ставки за рейс, ₴</h2>
+      <div class="row2"><label>Автобус 16 місць<input id="r16" inputmode="decimal"></label><label>Автобус 40 місць<input id="r40" inputmode="decimal"></label></div>
+      <div class="row2"><label>Автобус 48 місць<input id="r48" inputmode="decimal"></label><label>Автобус не вказано<input id="r0" inputmode="decimal"></label></div>
+      <label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px"><input type="checkbox" id="rBack"> Рахувати «повернення» окремим рейсом</label>
+      <span class="small">Якщо вимкнено, оплачується лише виїзд, а повернення — ні (вважається частиною того самого рейсу).</span>
+      <button class="pri" type="submit">Зберегти ставки</button>
+    </form>
+    <div class="card" style="display:grid;gap:12px">
+      <h2 style="margin:0">Доступ до фінансів</h2>
+      <div class="bar"><span>Ви: <b id="meMail" style="font-weight:500"></b> · <span id="meRole"></span></span><button id="signOut">Вийти</button></div>
+      <div class="tlist" id="admList"></div>
+      <form class="form dirOnly" id="admAdd">
+        <div class="row2"><label>Email<input id="admMail" type="email" maxlength="80" placeholder="email@gmail.com"></label>
+        <label>Роль<select id="admRole"><option value="accountant">Бухгалтер</option><option value="director">Директор</option></select></label></div>
+        <button class="pri" type="submit">Додати</button>
+      </form>
+      <span class="small">Директор і бухгалтер вносять усі операції. Додавати людей до фінансів може лише директор. Менеджери з графіка та водії фінансів не бачать.</span>
+    </div>
+  </div>
+</section>
+
+<!-- Картка водія -->
+<dialog id="drvDlg" class="wide">
+  <div class="dlg">
+    <div class="bar" style="justify-content:space-between"><h3 id="dName"></h3><button id="dClose">Закрити</button></div>
+    <div class="split" id="dBal"></div>
+    <div class="bar"><span class="lab">Додати:</span><span class="tchips" id="dQuick"></span></div>
+    <h2 style="margin:6px 0 0">Рух коштів по місяцях</h2>
+    <div class="tw"><table id="dMonths"></table></div>
+    <h2 style="margin:6px 0 0">Історія операцій <span class="small" id="dPer"></span></h2>
+    <div class="bar"><label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="dAll"> показати всі періоди</label></div>
+    <div class="tw"><table id="dOps"></table></div>
+  </div>
+</dialog>
+
+<!-- Нова операція -->
+<dialog id="opDlg">
+  <form class="dlg form" id="opForm" method="dialog">
+    <h3>Нова операція</h3>
+    <label>Водій<select id="oDrv" required></select></label>
+    <label>Тип<select id="oType"></select></label>
+    <div class="row2"><label>Дата<input type="date" id="oDate" required></label><label>Сума, ₴<input id="oSum" inputmode="decimal" required placeholder="0,00"></label></div>
+    <label id="oCatL">Призначення<select id="oCat"><option value="parking">Паркування</option><option value="toll">Платні дороги</option><option value="wash">Мийка</option><option value="other">Інші витрати</option></select></label>
+    <label id="oAccL">Рахунок<select id="oAcc"><option value="sal">Зарплата</option><option value="cash">Кошти на рейс</option></select></label>
+    <label id="oSignL">Напрям<select id="oSign"><option value="1">+ збільшити борг компанії перед водієм</option><option value="-1">− зменшити (водій винен більше)</option></select></label>
+    <label>Коментар / за що<input id="oNote" maxlength="200"></label>
+    <label id="oDocL">Чек або документ (номер чи посилання)<input id="oDoc" maxlength="300"></label>
+    <span class="small" id="oHint"></span>
+    <div class="acts"><button type="button" id="oCancel">Скасувати</button><button type="submit" class="pri">Зберегти</button></div>
+  </form>
+</dialog>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+{
+/* ===== Max Bus · фінанси ===== */
+let FIREBASE_CONFIG=null;
+async function loadConfig(){
+  if(FIREBASE_CONFIG||location.protocol==='file:')return;
+  try{const r=await fetch('firebase-config.txt',{cache:'no-store'});if(!r.ok)return;const t=await r.text();const o={};
+    for(const m of t.matchAll(/([A-Za-z]+)\s*:\s*["']([^"']*)["']/g))o[m[1]]=m[2];
+    if(o.apiKey&&o.projectId)FIREBASE_CONFIG=o}catch(e){}
+}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ekey=e=>String(e||'').toLowerCase().replace(/\./g,',');
+const dkey=n=>String(n||'').trim().replace(/[.#$\[\]\/\s]/g,'_');
+const pad=n=>String(n).padStart(2,'0');
+const kOf=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today=()=>kOf(new Date());
+const MON=['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
+const monName=m=>{const [y,mm]=m.split('-').map(Number);return MON[mm-1]+' '+y};
+const fmtD=k=>{if(!k)return'';const [y,m,d]=k.split('-');return `${d}.${m}.${y}`};
+const fmtT=t=>{const d=new Date(t);return d.toLocaleDateString('uk-UA')+' '+d.toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'})};
+/* гроші зберігаються в копійках (цілі числа), щоб не було помилок округлення */
+const money=k=>(k/100).toLocaleString('uk-UA',{minimumFractionDigits:2,maximumFractionDigits:2})+' ₴';
+const toK=s=>{const v=Number(String(s).replace(/\s/g,'').replace(',','.'));return Number.isFinite(v)?Math.round(v*100):NaN};
+const cls=v=>v>0?'pos':v<0?'neg':'zero';
+function setStatus(t,warn){const s=$('status');s.textContent=t;s.className='status'+(warn?' warn':'')}
+function openD(d){try{d.showModal()}catch(e){d.setAttribute('open','')}}
+
+/* ---- сховище: Firebase або демо на цьому пристрої ---- */
+const Store=(()=>{
+  let fb=null;const local={data:{},subs:[]};
+  const getAt=(o,p)=>p.split('/').reduce((a,k)=>a==null?a:a[k],o);
+  function setAt(o,p,v){const ks=p.split('/');let a=o;ks.slice(0,-1).forEach(k=>{if(typeof a[k]!=='object'||a[k]===null)a[k]={};a=a[k]});if(v===null)delete a[ks[ks.length-1]];else a[ks[ks.length-1]]=JSON.parse(JSON.stringify(v))}
+  function saveLocal(){try{localStorage.setItem('maxbus-demo2',JSON.stringify(local.data))}catch(e){}local.subs.forEach(s=>s.cb(getAt(local.data,s.path)??null))}
+  return{
+    mode:'none',
+    async init(){
+      await loadConfig();
+      if(FIREBASE_CONFIG&&window.firebase){try{firebase.initializeApp(FIREBASE_CONFIG);fb=firebase.database();this.mode='fb';
+        fb.ref('.info/connected').on('value',s=>{if(s.val())setStatus('Онлайн');else setStatus('Немає звʼязку з базою',true)});return}catch(e){console.log('[finance] firebase',e)}}
+      this.mode='local';try{local.data=JSON.parse(localStorage.getItem('maxbus-demo2')||'{}')}catch(e){}
+      setStatus('Демо-режим: базу не підключено, дані зберігаються лише на цьому пристрої.',true)},
+    on(path,cb){if(this.mode==='fb')fb.ref(path).on('value',s=>cb(s.val()),e=>{console.log('[finance] read',e);setStatus('Немає доступу до даних. Перевірте правила (Rules) у Firebase.',true)});else{local.subs.push({path,cb});setTimeout(()=>cb(getAt(local.data,path)??null),0)}},
+    get(path){if(this.mode==='fb')return fb.ref(path).once('value').then(s=>s.val());return Promise.resolve(getAt(local.data,path)??null)},
+    update(map){if(this.mode==='fb')return fb.ref().update(map);Object.entries(map).forEach(([p,v])=>setAt(local.data,p,v));saveLocal();return Promise.resolve()},
+    newId(path){return this.mode==='fb'?fb.ref(path).push().key:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)},
+    authOn(cb){if(this.mode==='fb'){firebase.auth().onAuthStateChanged(u=>cb(u&&u.email?{email:u.email.toLowerCase()}:null));return}
+      let u=null;try{u=JSON.parse(localStorage.getItem('maxbus-demo-user')||'null')}catch(e){}this._cb=cb;setTimeout(()=>cb(u),0)},
+    signIn(){if(this.mode==='fb'){const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+        return firebase.auth().signInWithPopup(p).catch(e=>{if(/popup|operation-not-supported/.test(e.code||''))return firebase.auth().signInWithRedirect(p);setStatus('Не вдалося увійти: '+(e.message||e.code),true)})}
+      const u={email:'demo@gmail.com'};try{localStorage.setItem('maxbus-demo-user',JSON.stringify(u))}catch(e){}this._cb&&this._cb(u);return Promise.resolve()},
+    signOut(){if(this.mode==='fb')return firebase.auth().signOut().then(()=>location.reload());try{localStorage.removeItem('maxbus-demo-user')}catch(e){}location.reload()}
+  }})();
+
+/* ---- типи операцій і як вони впливають на два окремі рахунки ---- */
+const T={
+  accrual:{n:'Нарахування за рейс',sal:+1},
+  bonus:{n:'Премія / додаткове нарахування',sal:+1},
+  advance:{n:'Аванс',sal:-1},
+  payout:{n:'Остаточна виплата',sal:-1},
+  fine:{n:'Штраф',sal:-1},
+  issue:{n:'Видано кошти на рейс',cash:+1,cat:true},
+  expense:{n:'Підтверджена витрата (чек)',cash:-1,cat:true},
+  ret:{n:'Повернення невикористаних коштів',cash:-1},
+  withhold:{n:'Утримано залишок коштів із зарплати',sal:-1,cash:-1},
+  adj:{n:'Коригування',signed:true},
+  open:{n:'Початковий залишок',signed:true}
+};
+const CAT={parking:'Паркування',toll:'Платні дороги',wash:'Мийка',other:'Інші витрати'};
+const HINT={
+  accrual:'Зазвичай нарахування робиться у вкладці «Нарахування за рейси». Тут — для разових ручних нарахувань.',
+  fine:'Штраф спершу записується як «запропонований» і не впливає на розрахунок, доки його не підтвердять у картці водія.',
+  issue:'Ці гроші не входять у зарплату. Водій має відзвітувати чеками або повернути залишок.',
+  expense:'Вкажіть номер чека або посилання на його фото.',
+  withhold:'Невикористаний залишок коштів на рейс, який водій не повернув, утримується із зарплати. Операція одночасно зменшує обидва рахунки.',
+  adj:'Виправлення помилки чи разова зміна. Обовʼязково вкажіть причину.',
+  open:'Борг, який був до початку роботи з цим модулем. Плюс — компанія винна водієві (або в нього на руках кошти на рейс).'
+};
+/* вплив операції: {sal,cash} у копійках */
+function eff(o){
+  if(!o||o.void)return{sal:0,cash:0};const t=T[o.type];if(!t)return{sal:0,cash:0};
+  if(o.type==='fine'&&o.status!=='confirmed')return{sal:0,cash:0};
+  if(t.signed)return o.acc==='cash'?{sal:0,cash:o.a}:{sal:o.a,cash:0};
+  return{sal:(t.sal||0)*o.a,cash:(t.cash||0)*o.a}}
+
+/* ---- стан ---- */
+let me=null,myRole=null,ops={},trips={},drivers=[],settings={},admins={},logs={},tab='dash';
+let pFrom,pTo,curDrv=null;
+const DEFS={rates:{b16:0,b40:0,b48:0,b0:0},countBack:false};
+const S=()=>({rates:{...DEFS.rates,...(settings.rates||{})},countBack:!!settings.countBack});
+const opList=()=>Object.entries(ops).filter(([,o])=>o&&o.driver&&o.date).sort((a,b)=>a[1].date.localeCompare(b[1].date)||(a[1].at||0)-(b[1].at||0));
+const allDrivers=()=>[...new Set([...drivers,...Object.values(ops).map(o=>o&&o.driver).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,'uk'));
+const tripPaid=t=>t&&t.date&&(S().countBack||t.dir!=='back');
+const doneTrips=(from,to)=>Object.entries(trips).filter(([,t])=>tripPaid(t)&&t.date>=from&&t.date<=to&&t.date<=today());
+
+/* ---- період ---- */
+function setMonth(m){const [y,mm]=m.split('-').map(Number);pFrom=`${m}-01`;pTo=kOf(new Date(y,mm,0));$('pFrom').value=pFrom;$('pTo').value=pTo;$('pMonth').value=m}
+function fillMonths(){const n=new Date();let h='';for(let i=-24;i<=2;i++){const d=new Date(n.getFullYear(),n.getMonth()+i,1),m=`${d.getFullYear()}-${pad(d.getMonth()+1)}`;h=`<option value="${m}">${monName(m)}</option>`+h}
+  $('pMonth').innerHTML=h+'<option value="">Свій період</option>'}
+$('pMonth').onchange=()=>{if($('pMonth').value)setMonth($('pMonth').value);render()};
+['pFrom','pTo'].forEach(id=>$(id).onchange=()=>{if(!$('pFrom').value||!$('pTo').value)return;pFrom=$('pFrom').value;pTo=$('pTo').value;if(pFrom>pTo)[pFrom,pTo]=[pTo,pFrom];$('pMonth').value='';render()});
+const perText=()=>`${fmtD(pFrom)} — ${fmtD(pTo)}`;
+
+/* ---- розрахунки ---- */
+function summary(from,to){
+  const rows={};const R=d=>rows[d]||(rows[d]={trips:0,open:0,accr:0,bonus:0,adv:0,fine:0,pay:0,adj:0,close:0,ret:0,issue:0,spent:0,cashOpen:0,cash:0,pendFine:0});
+  allDrivers().forEach(R);
+  for(const [,o] of opList()){const r=R(o.driver),e=eff(o);
+    if(o.date<from){r.open+=e.sal;r.cashOpen+=e.cash}
+    if(o.date<=to){r.close+=e.sal;r.cash+=e.cash}
+    if(o.date<from||o.date>to||o.void)continue;
+    switch(o.type){
+      case'accrual':r.accr+=o.a;break;case'bonus':r.bonus+=o.a;break;case'advance':r.adv+=o.a;break;case'payout':r.pay+=o.a;break;
+      case'fine':if(o.status==='confirmed')r.fine+=o.a;else if(o.status==='pending')r.pendFine+=o.a;break;
+      case'issue':r.issue+=o.a;break;case'expense':r.spent+=o.a;break;case'ret':r.ret+=o.a;break;
+      case'withhold':r.ret+=o.a;r.adj-=o.a;break;
+      case'adj':case'open':if(o.acc!=='cash')r.adj+=o.a;break}}
+  for(const [,t] of doneTrips(from,to))(t.drivers||[]).forEach(d=>R(d).trips++);
+  return rows}
+
+/* ---- панель ---- */
+function renderDash(){
+  const rows=Object.values(summary(pFrom,pTo)),sum=f=>rows.reduce((a,r)=>a+f(r),0);
+  const K=[
+    ['Нараховано зарплати',sum(r=>r.accr)],
+    ['Премії та додаткові нарахування',sum(r=>r.bonus)],
+    ['Видано авансів',sum(r=>r.adv)],
+    ['Остаточні виплати',sum(r=>r.pay)],
+    ['Підтверджені штрафи',sum(r=>r.fine)],
+    ['Компанія винна водіям',sum(r=>Math.max(0,r.close)),'owe'],
+    ['Водії винні компанії',sum(r=>Math.max(0,-r.close)),'bad'],
+    ['Видано коштів на рейси',sum(r=>r.issue)],
+    ['Невикористані кошти на руках у водіїв',sum(r=>Math.max(0,r.cash)),'owe']];
+  $('kpis').innerHTML=K.map(([l,v,c])=>`<div class="kpi ${c||''}"><span class="v">${money(v)}</span><span class="l">${l}</span></div>`).join('');
+  const pend=sum(r=>r.pendFine);
+  $('kpiNote').textContent=`Рух коштів — за період ${perText()}. Борги й залишки на руках — станом на ${fmtD(pTo)}.`+(pend?` Ще не підтверджено штрафів на ${money(pend)}.`:'')}
+
+/* ---- таблиця взаєморозрахунків ---- */
+function renderTbl(){
+  const sm=summary(pFrom,pTo),names=Object.keys(sm).sort((a,b)=>a.localeCompare(b,'uk'));
+  const cols=[['trips','Рейси',1],['open','На початок'],['accr','Нараховано'],['bonus','Премії'],['adv','Аванси'],['fine','Штрафи'],['pay','Виплати'],['adj','Коригування'],['ret','Повернення коштів'],['close','Залишок'],['cash','Кошти на руках']];
+  const cell=(k,v,isN)=>isN?`<td>${v}</td>`:(k==='close'?`<td class="${cls(v)}"><b style="font-weight:500">${money(v)}</b><div class="small">${v>0?'компанія винна':v<0?'водій винен':'закрито'}</div></td>`:k==='open'||k==='adj'?`<td class="${v?cls(v):''}">${money(v)}</td>`:k==='cash'?`<td class="${v>0?'pos':''}">${money(v)}</td>`:`<td>${money(v)}</td>`);
+  const tot={};cols.forEach(([k])=>tot[k]=names.reduce((a,n)=>a+sm[n][k],0));
+  $('mainTbl').innerHTML=`<thead><tr><th>ПІБ</th>${cols.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>`+
+    (names.map(n=>`<tr><td><button class="lnk" data-d="${esc(n)}">${esc(n)}</button></td>${cols.map(([k,,isN])=>cell(k,sm[n][k],isN)).join('')}</tr>`).join('')||`<tr><td colspan="${cols.length+1}" class="l small">Водіїв ще немає. Вони беруться зі списку водіїв у графіку.</td></tr>`)+
+    `</tbody><tfoot><tr><td>Разом</td>${cols.map(([k,,isN])=>`<td>${isN?tot[k]:money(tot[k])}</td>`).join('')}</tr></tfoot>`}
+$('mainTbl').onclick=e=>{const b=e.target.closest('[data-d]');if(b)openDriver(b.dataset.d)};
+
+/* ---- картка водія ---- */
+function openDriver(n){curDrv=n;$('dAll').checked=false;drawDriver();openD($('drvDlg'))}
+$('dClose').onclick=()=>{$('drvDlg').close();curDrv=null};
+$('dAll').onchange=()=>drawDriver();
+$('dQuick').innerHTML=Object.entries(T).map(([k,t])=>`<button class="chip" data-t="${k}">${t.n}</button>`).join('');
+$('dQuick').onclick=e=>{const b=e.target.closest('[data-t]');if(b)openOp(curDrv,b.dataset.t)};
+function drawDriver(){
+  if(!curDrv)return;const n=curDrv;$('dName').textContent=n;
+  const mine=opList().filter(([,o])=>o.driver===n);
+  let sal=0,cash=0,pend=0;mine.forEach(([,o])=>{const e=eff(o);sal+=e.sal;cash+=e.cash;if(o.type==='fine'&&o.status==='pending'&&!o.void)pend+=o.a});
+  $('dBal').innerHTML=`<div class="bal"><span class="small">Зарплата: поточний залишок</span><span class="v ${cls(sal)}">${money(sal)}</span><span class="small">${sal>0?'компанія винна водієві':sal<0?'водій винен компанії':'розрахунки закриті'}</span></div>`+
+    `<div class="bal"><span class="small">Кошти на рейс на руках</span><span class="v ${cash>0?'pos':''}">${money(cash)}</span><span class="small">${cash>0?'має відзвітувати чеками або повернути':cash<0?'перевитрата: компанія має компенсувати':'все звітовано'}</span></div>`+
+    (pend?`<div class="bal"><span class="small">Штрафи на підтвердженні</span><span class="v">${money(pend)}</span><span class="small">не враховані, доки не підтверджені</span></div>`:'');
+  /* по місяцях */
+  const byM={};mine.forEach(([,o])=>{const m=o.date.slice(0,7),e=eff(o),r=byM[m]||(byM[m]={sp:0,sm:0,cp:0,cm:0});if(e.sal>0)r.sp+=e.sal;else r.sm-=e.sal;if(e.cash>0)r.cp+=e.cash;else r.cm-=e.cash});
+  let s0=0,c0=0;const mr=Object.keys(byM).sort().map(m=>{const r=byM[m],s1=s0+r.sp-r.sm,c1=c0+r.cp-r.cm;const h=`<tr><td>${monName(m)}</td><td class="${cls(s0)}">${money(s0)}</td><td>${money(r.sp)}</td><td>${money(r.sm)}</td><td class="${cls(s1)}"><b style="font-weight:500">${money(s1)}</b></td><td>${money(c0)}</td><td>${money(r.cp)}</td><td>${money(r.cm)}</td><td>${money(c1)}</td></tr>`;s0=s1;c0=c1;return h}).reverse();
+  $('dMonths').innerHTML=`<thead><tr><th>Місяць</th><th>Зарплата: на початок</th><th>Нараховано +</th><th>Виплачено/утримано −</th><th>На кінець</th><th>Кошти на рейс: на початок</th><th>Видано +</th><th>Звітовано/повернуто −</th><th>На кінець</th></tr></thead><tbody>${mr.join('')||'<tr><td colspan="9" class="l small">Операцій ще немає.</td></tr>'}</tbody>`;
+  /* історія */
+  const all=$('dAll').checked;$('dPer').textContent=all?'(усі періоди)':`(${perText()})`;
+  const list=mine.filter(([,o])=>all||(o.date>=pFrom&&o.date<=pTo)).reverse();
+  const tripTxt=id=>{const t=trips[id];return t?`${fmtD(t.date)} ${t.dir==='back'?'←':'→'} ${t.route||''}${t.bus?' · '+t.bus+' міс.':''}`:'рейс видалено з графіка'};
+  $('dOps').innerHTML=`<thead><tr><th>Дата</th><th class="l">Операція</th><th>Зарплата</th><th>Кошти на рейс</th><th class="l">Деталі</th><th class="l">Хто вніс</th><th></th></tr></thead><tbody>`+
+    (list.map(([id,o])=>{const e=eff(o),t=T[o.type]||{n:o.type};
+      const st=o.type==='fine'?(o.status==='confirmed'?'<span class="tag">підтверджено</span>':o.status==='cancelled'?'<span class="tag">скасовано</span>':'<span class="tag pend">на підтвердженні</span>'):'';
+      const det=[o.cat?CAT[o.cat]:'',o.tripId?tripTxt(o.tripId):'',o.note,o.doc?'чек: '+o.doc:''].filter(Boolean).map(esc).join(' · ');
+      const sv=v=>v?`<span class="${v>0?'pos':'neg'}">${v>0?'+':''}${money(v)}</span>`:'';
+      const ve=o.type==='fine'&&!o.void&&o.status!=='confirmed'?{sal:-o.a,cash:0}:e;
+      const acts=o.void?`<span class="small">сторновано: ${esc(o.void.reason||'')}</span>`:
+        (o.type==='fine'&&o.status==='pending'?`<button data-fc="${id}">Підтвердити</button> <button data-fx="${id}">Скасувати</button> `:'')+`<button class="danger" data-v="${id}">Сторнувати</button>`;
+      return `<tr class="${o.void||(o.type==='fine'&&o.status==='cancelled')?'void':''}"><td>${fmtD(o.date)}</td><td class="l">${esc(t.n)}${st}</td><td>${sv(o.type==='fine'&&o.status==='pending'?0:ve.sal)}${o.type==='fine'&&o.status==='pending'?`<span class="small">(${money(-o.a)})</span>`:''}</td><td>${sv(ve.cash)}</td><td class="l small">${det}</td><td class="l small">${esc(o.by||'')}<br>${o.at?fmtT(o.at):''}</td><td class="keep">${acts}</td></tr>`}).join('')||'<tr><td colspan="7" class="l small">За цей період операцій немає.</td></tr>')+'</tbody>'}
+$('dOps').onclick=async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.v){const id=b.dataset.v,o=ops[id];const reason=prompt('Причина сторнування (операція залишиться в історії, але не впливатиме на розрахунок):');if(!reason||!reason.trim())return;
+    await write({['finance/ops/'+id+'/void']:{by:me.email,at:Date.now(),reason:reason.trim()}},'void',id,`Сторновано: ${T[o.type].n}, ${o.driver}, ${money(o.a)}. Причина: ${reason.trim()}`)}
+  else if(b.dataset.fc||b.dataset.fx){const id=b.dataset.fc||b.dataset.fx,o=ops[id],ok=!!b.dataset.fc;
+    await write({['finance/ops/'+id+'/status']:ok?'confirmed':'cancelled'},ok?'fine-confirm':'fine-cancel',id,`${ok?'Підтверджено':'Скасовано'} штраф ${o.driver}, ${money(o.a)}`)}};
+
+/* ---- запис із журналом змін ---- */
+async function write(map,action,opId,text){
+  const lid=Store.newId('finance/log');map['finance/log/'+lid]={at:Date.now(),by:me.email,action,op:opId||'',text};
+  try{await Store.update(map);return true}catch(e){console.log('[finance] write',e);setStatus('Не вдалося зберегти: немає прав або місяць закрито. Перевірте правила бази.',true);return false}}
+
+/* ---- нова операція ---- */
+$('oType').innerHTML=Object.entries(T).map(([k,t])=>`<option value="${k}">${t.n}</option>`).join('');
+function syncOp(){const t=$('oType').value;$('oCatL').classList.toggle('hide',!T[t].cat);$('oAccL').classList.toggle('hide',!T[t].signed);$('oSignL').classList.toggle('hide',!T[t].signed);$('oHint').textContent=HINT[t]||'';
+  $('oDocL').firstChild.textContent=t==='expense'?'Чек (номер чи посилання на фото) — обовʼязково':'Чек або документ (номер чи посилання)';$('oDoc').required=t==='expense';$('oNote').required=t==='adj'}
+$('oType').onchange=syncOp;
+function openOp(drv,type){
+  $('oDrv').innerHTML=allDrivers().map(n=>`<option>${esc(n)}</option>`).join('');if(drv)$('oDrv').value=drv;
+  $('oType').value=type||'advance';$('oDate').value=today()<=pTo&&today()>=pFrom?today():pTo;$('oSum').value='';$('oNote').value='';$('oDoc').value='';$('oSign').value='1';$('oAcc').value='sal';syncOp();openD($('opDlg'))}
+$('addOpBtn').onclick=()=>openOp(null,'advance');
+$('oCancel').onclick=()=>$('opDlg').close();
+$('opForm').addEventListener('submit',async e=>{e.preventDefault();
+  const type=$('oType').value,t=T[type];let a=toK($('oSum').value);
+  if(!(a>0)){setStatus('Вкажіть суму більше нуля.',true);return}
+  if(!$('oDrv').value){setStatus('Спершу додайте водіїв у графіку.',true);return}
+  const o={type,driver:$('oDrv').value,date:$('oDate').value,a,note:$('oNote').value.trim(),doc:$('oDoc').value.trim(),by:me.email,at:Date.now()};
+  if(t.cat)o.cat=$('oCat').value;
+  if(t.signed){o.acc=$('oAcc').value;o.a=a*Number($('oSign').value)}
+  if(type==='fine')o.status='pending';
+  Object.keys(o).forEach(k=>o[k]===''&&delete o[k]);
+  const id=Store.newId('finance/ops');
+  if(await write({['finance/ops/'+id]:o},'create',id,`${t.n}: ${o.driver}, ${money(o.a)}, ${fmtD(o.date)}${o.note?' — '+o.note:''}`))$('opDlg').close()});
+
+/* ---- нарахування за рейси ---- */
+let accRows=[];
+function accIdFor(tid,d){const base=`acc_${tid}_${dkey(d)}`;let id=base,i=1;while(ops[id]&&ops[id].void)id=`${base}_r${++i}`;return id}
+function renderAcc(){
+  const s=S(),rate=b=>s.rates['b'+(b||0)]||0;
+  accRows=[];for(const [tid,t] of doneTrips(pFrom,pTo).sort((a,b)=>a[1].date.localeCompare(b[1].date)))(t.drivers||[]).forEach(d=>{const id=accIdFor(tid,d);accRows.push({id,tid,t,d,done:!!ops[id],a:ops[id]?ops[id].a:rate(t.bus)})});
+  const nNew=accRows.filter(r=>!r.done).length;
+  $('accTbl').innerHTML=`<thead><tr><th><input type="checkbox" id="accAll" ${nNew?"checked":"disabled"} aria-label="Вибрати всі"></th><th class="l">Дата</th><th class="l">Водій</th><th class="l">Рейс</th><th>Сума, ₴</th></tr></thead><tbody>`+
+    (accRows.map((r,i)=>`<tr><td>${r.done?'':`<input type="checkbox" data-i="${i}" checked>`}</td><td class="l">${fmtD(r.t.date)}</td><td class="l">${esc(r.d)}</td><td class="l">${r.t.dir==='back'?'← ':'→ '}${esc(r.t.route||'маршрут не вказано')}${r.t.bus?' · '+esc(r.t.bus)+' міс.':''}</td><td>${r.done?`${money(r.a)} <span class="tag">нараховано</span>`:`<input data-s="${i}" inputmode="decimal" style="width:120px;text-align:right" value="${(r.a/100).toFixed(2).replace('.',',')}">`}</td></tr>`).join('')||'<tr><td colspan="5" class="l small">За цей період виконаних рейсів немає.</td></tr>')+'</tbody>';
+  $('accGo').disabled=!nNew;$('accMsg').textContent=nNew?`До нарахування: ${nNew}. Уже нараховано: ${accRows.length-nNew}.`:accRows.length?'Усі рейси періоду вже нараховано.':'';
+  if(!Object.values(s.rates).some(Boolean))$('accMsg').textContent+=' Ставки ще не задані — заповніть їх у «Налаштуваннях».';
+  /* розбіжності */
+  const bad=opList().filter(([,o])=>o.type==='accrual'&&!o.void&&o.tripId&&o.date>=pFrom&&o.date<=pTo&&(!trips[o.tripId]||!(trips[o.tripId].drivers||[]).includes(o.driver)));
+  $('accWarnBox').classList.toggle('hide',!bad.length);
+  $('accWarn').innerHTML=`<thead><tr><th class="l">Дата</th><th class="l">Водій</th><th>Сума</th><th class="l">Що сталося</th></tr></thead><tbody>${bad.map(([,o])=>`<tr><td class="l">${fmtD(o.date)}</td><td class="l"><button class="lnk" data-d="${esc(o.driver)}">${esc(o.driver)}</button></td><td>${money(o.a)}</td><td class="l small">${trips[o.tripId]?'водія прибрали з рейсу':'рейс видалено з графіка'}</td></tr>`).join('')}</tbody>`}
+$('accWarn').onclick=e=>{const b=e.target.closest('[data-d]');if(b)openDriver(b.dataset.d)};
+$('accTbl').onchange=e=>{if(e.target.id==='accAll')$('accTbl').querySelectorAll('[data-i]').forEach(c=>c.checked=e.target.checked)};
+$('accGo').onclick=async()=>{
+  const map={};let n=0,tot=0,badSum=false;
+  $('accTbl').querySelectorAll('[data-i]:checked').forEach(c=>{const i=+c.dataset.i,r=accRows[i],a=toK($('accTbl').querySelector(`[data-s="${i}"]`).value);
+    if(!(a>0)){badSum=true;return}if(ops[r.id])return;
+    map['finance/ops/'+r.id]={type:'accrual',driver:r.d,date:r.t.date,a,tripId:r.tid,note:`${r.t.dir==='back'?'Повернення':'Виїзд'}${r.t.route?': '+r.t.route:''}${r.t.bus?', '+r.t.bus+' міс.':''}`,by:me.email,at:Date.now()};n++;tot+=a});
+  if(badSum){setStatus('У вибраних рядках є нульова або неправильна сума. Виправте її або зніміть позначку.',true);return}
+  if(!n)return;
+  $('accGo').disabled=true;
+  if(await write(map,'accrual',`${n} рейсів`,`Нараховано за рейси: ${n} шт., разом ${money(tot)}, період ${perText()}`))setStatus(`Нараховано ${n} рейсів на ${money(tot)}.`);
+  render()};
+
+/* ---- журнал ---- */
+function renderLog(){
+  const l=Object.values(logs).filter(Boolean).sort((a,b)=>b.at-a.at).slice(0,500);
+  $('logTbl').innerHTML=`<thead><tr><th class="l">Коли</th><th class="l">Хто</th><th class="l">Що зроблено</th></tr></thead><tbody>${l.map(x=>`<tr><td class="l">${fmtT(x.at)}</td><td class="l small">${esc(x.by)}</td><td class="l">${esc(x.text)}</td></tr>`).join('')||'<tr><td colspan="3" class="l small">Записів ще немає.</td></tr>'}</tbody>`}
+
+/* ---- налаштування ---- */
+const ROLE={director:'Директор',accountant:'Бухгалтер'};
+function renderSet(){
+  const s=S();if(document.activeElement?.closest?.('#rateForm')==null){['16','40','48','0'].forEach(b=>$('r'+b).value=s.rates['b'+b]?(s.rates['b'+b]/100).toFixed(2).replace('.',','):'');$('rBack').checked=s.countBack}
+  $('meMail').textContent=me?me.email:'';$('meRole').textContent=ROLE[myRole]||'';
+  const mk=me?ekey(me.email):'';
+  $('admList').innerHTML=Object.entries(admins).map(([k,a])=>`<div class="ti"><span style="overflow-wrap:anywhere">${esc(a.email)}${k===mk?' <span class="small">(ви)</span>':''}<br><span class="small">${ROLE[a.role]||a.role}</span></span>${myRole==='director'&&k!==mk?`<button class="danger" data-k="${esc(k)}">Прибрати</button>`:'<span></span>'}</div>`).join('');
+  document.querySelectorAll('.dirOnly').forEach(x=>x.classList.toggle('hide',myRole!=='director'))}
+$('rateForm').addEventListener('submit',async e=>{e.preventDefault();const r={};
+  for(const b of ['16','40','48','0']){const v=$('r'+b).value.trim();const k=v?toK(v):0;if(!(k>=0)){setStatus('Перевірте ставку для автобуса '+(b==='0'?'без типу':b),true);return}r['b'+b]=k}
+  const val={rates:r,countBack:$('rBack').checked};
+  if(await write({'finance/settings':val},'settings','',`Ставки: 16 міс. ${money(r.b16)}, 40 міс. ${money(r.b40)}, 48 міс. ${money(r.b48)}, без типу ${money(r.b0)}; повернення ${val.countBack?'оплачується окремо':'не оплачується окремо'}`))setStatus('Ставки збережено.')});
+$('admAdd').addEventListener('submit',async e=>{e.preventDefault();const m=$('admMail').value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){setStatus('Перевірте email.',true);return}
+  const role=$('admRole').value;if(await write({['finance/admins/'+ekey(m)]:{email:m,role}},'access','',`Надано доступ: ${m} (${ROLE[role]})`))$('admMail').value=''});
+$('admList').onclick=async e=>{const b=e.target.closest('[data-k]');if(!b)return;const a=admins[b.dataset.k];if(!confirm(`Прибрати доступ для ${a.email}?`))return;
+  await write({['finance/admins/'+b.dataset.k]:null},'access','',`Прибрано доступ: ${a.email}`)};
+$('signOut').onclick=()=>Store.signOut();
+
+/* ---- вкладки ---- */
+$('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;render()};
+function render(){
+  [...$('tabs').children].forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
+  ['dash','tbl','acc','log','set'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==tab));
+  $('periodBar').classList.toggle('hide',tab==='log'||tab==='set');
+  $('pTitle').textContent=$('pMonth').value?monName($('pMonth').value):perText();
+  if(!me||!myRole)return;
+  if(tab==='dash')renderDash();if(tab==='tbl')renderTbl();if(tab==='acc')renderAcc();if(tab==='log')renderLog();if(tab==='set')renderSet();
+  if(curDrv&&$('drvDlg').open)drawDriver()}
+
+/* ---- вхід і доступ ---- */
+function gate(st){$('gate').classList.toggle('hide',!st);['load','in','no'].forEach(s=>$('g'+s[0].toUpperCase()+s.slice(1)).classList.toggle('hide',st!==s))}
+$('gSign').onclick=()=>Store.signIn();$('gOther').onclick=()=>Store.signOut();
+$('gFirst').onclick=async()=>{if(!me)return;
+  try{await Store.update({['finance/admins/'+ekey(me.email)]:{email:me.email,role:'director'}});location.reload()}
+  catch(e){$('gFirstMsg').textContent='Не вийшло: фінанси вже налаштовано, або цей email не має прав редагування графіка. Попросіть доступ у директора.'}};
+let started=false;
+function start(){if(started)return;started=true;
+  Store.on('finance/ops',v=>{ops=v||{};render()});
+  Store.on('finance/settings',v=>{settings=v||{};render()});
+  Store.on('finance/admins',v=>{admins=v||{};const a=me&&admins[ekey(me.email)];myRole=a?a.role:myRole;render()});
+  Store.on('finance/log',v=>{logs=v||{};render()});
+  Store.on('maxbus/trips',v=>{trips=v||{};render()});
+  Store.on('maxbus/drivers',v=>{drivers=(Array.isArray(v)?v:v?Object.values(v):[]).filter(Boolean);render()})}
+fillMonths();setMonth(today().slice(0,7));render();gate('load');
+Store.init().then(()=>Store.authOn(async u=>{
+  me=u;if(!u){gate('in');return}
+  let a=null;try{a=await Store.get('finance/admins/'+ekey(u.email))}catch(e){}
+  if(!a&&Store.mode==='local'){const any=await Store.get('finance/admins');if(!any||!Object.keys(any).length)a={email:u.email,role:'director'}}
+  if(!a){$('gMail').textContent=u.email;gate('no');return}
+  myRole=a.role;gate(null);start();render()}));
+}
+</script>
+</body>
+</html>

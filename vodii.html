@@ -169,7 +169,7 @@ dialog::backdrop{background:rgba(10,12,16,.5)}
     document.querySelectorAll('#vTabs [data-v]').forEach(function(b){b.setAttribute('aria-selected',String(b.dataset.v===v))});
     document.querySelectorAll('.vG').forEach(function(x){x.hidden=v!=='g'});
     document.querySelectorAll('.vM').forEach(function(x){x.hidden=v!=='m'});
-    if(v==='m'&&!fr.getAttribute('src'))fr.setAttribute('src','zarplata.html?embed=1');
+    if(v==='m'&&!fr.getAttribute('src'))fr.setAttribute('src','zarplata.html?embed=1&t='+Date.now());
     try{history.replaceState(null,'',v==='m'?'#groshi':location.pathname+location.search)}catch(e){}
   }
   document.getElementById('vTabs').addEventListener('click',function(e){var b=e.target.closest('[data-v]');if(b)show(b.dataset.v)});

@@ -1,5 +1,5 @@
 /* Max Bus: робота сторінки водіїв без інтернету */
-var CACHE = 'maxbus-v5';
+var CACHE = 'maxbus-v6';
 var CORE = ['vodii.html', 'icon.png', 'firebase-config.txt', 'offline.js', 'apple.css', 'ios-ui.js'];
 
 self.addEventListener('install', function (e) {

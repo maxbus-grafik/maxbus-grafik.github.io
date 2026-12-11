@@ -225,12 +225,13 @@ function render(){
     if(o.type==='accrual')r.acc+=o.a;else if(o.type==='bonus')r.bon+=o.a;else if(o.type==='advance')r.adv+=o.a;else if(o.type==='payout')r.pay+=o.a;
     else if(o.type==='fine'){if(o.status==='confirmed')r.fine+=o.a}else r.oth+=e.sal;
     if(e.cash>0)r.ci+=e.cash;else r.co-=e.cash});
-  let s0=0;const ms=Object.keys(byM).sort();const rows=ms.map(m=>{const r=byM[m],s1=s0+r.acc+r.bon-r.adv-r.pay-r.fine+r.oth;const h=`<tr><td>${monName(m)}</td><td>${money(s0)}</td><td>${money(r.acc)}</td><td>${money(r.bon)}</td><td>${money(r.adv)}</td><td>${money(r.pay)}</td><td>${money(r.fine)}</td><td>${money(r.oth)}</td><td class="${cls(s1)}"><b style="font-weight:500">${money(s1)}</b></td><td>${money(r.ci)}</td><td>${money(r.co)}</td></tr>`;s0=s1;return h}).reverse();
+  let s0=0;const ms=Object.keys(byM).sort();
+  /* вибір місяця: список перебудовується лише коли зʼявляється новий місяць, щоб не скидати вибір (iPhone) */
+  const sel=$('per'),key=ms.join(',');
+  if(sel.dataset.key!==key){const cur=sel.dataset.set?sel.value:(ms[ms.length-1]||'');sel.innerHTML='<option value="">Усі місяці</option>'+ms.slice().reverse().map(m=>`<option value="${m}">${monName(m)}</option>`).join('');sel.value=cur===''||ms.includes(cur)?cur:'';sel.dataset.key=key}
+  const pm=sel.value;
+  const rows=ms.map(m=>{const r=byM[m],s1=s0+r.acc+r.bon-r.adv-r.pay-r.fine+r.oth;const h=`<tr><td>${monName(m)}</td><td>${money(s0)}</td><td>${money(r.acc)}</td><td>${money(r.bon)}</td><td>${money(r.adv)}</td><td>${money(r.pay)}</td><td>${money(r.fine)}</td><td>${money(r.oth)}</td><td class="${cls(s1)}"><b style="font-weight:500">${money(s1)}</b></td><td>${money(r.ci)}</td><td>${money(r.co)}</td></tr>`;s0=s1;return pm&&m!==pm?'':h}).reverse();
   $('months').innerHTML=`<thead><tr><th>Місяць</th><th>Залишок на початок</th><th>Нараховано за рейси</th><th>Премії</th><th>Аванси</th><th>Виплати</th><th>Штрафи</th><th>Коригування</th><th>Залишок на кінець</th><th>Кошти на рейс: видано</th><th>Звітовано / повернуто</th></tr></thead><tbody>${rows.join('')||'<tr><td colspan="11" class="l small">Операцій ще немає.</td></tr>'}</tbody>`;
-  /* фільтр */
-  const cur=$('per').value;$('per').innerHTML='<option value="">Усі місяці</option>'+ms.slice().reverse().map(m=>`<option value="${m}">${monName(m)}</option>`).join('');
-  $('per').value=ms.includes(cur)?cur:(cur===''&&$('per').dataset.set?'':(ms[ms.length-1]||''));
-  const pm=$('per').value;
   const sv=v=>v?`<span class="${v>0?'pos':'neg'}">${v>0?'+':''}${money(v)}</span>`:'';
   $('opsT').innerHTML=`<thead><tr><th>Дата</th><th class="l">Операція</th><th>Зарплата</th><th>Кошти на рейс</th><th class="l">Деталі</th></tr></thead><tbody>`+
     (list.filter(o=>!pm||o.date.startsWith(pm)).reverse().map(o=>{const e=eff(o),t=T[o.type]||{n:o.type};

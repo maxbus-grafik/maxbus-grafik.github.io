@@ -1,7 +1,7 @@
 /* Max Bus: тема в стилі Apple (iOS). Лише вигляд, логіка сторінок та сама. */
 :root{--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--bar:light-dark(rgb(249 249 251/.72),rgb(22 22 24/.72));--ink:light-dark(#1d1d1f,#f5f5f7);--mute:light-dark(#6e6e73,#98989d);--line:light-dark(rgb(60 60 67/.16),rgb(84 84 88/.5));--soft:light-dark(rgb(118 118 128/.12),rgb(118 118 128/.24));
  --a:light-dark(#007aff,#0a84ff);--b:light-dark(#d1336b,#ff375f);--hi:light-dark(#ff9500,#ff9f0a);--hiInk:#fff;--hiTxt:light-dark(#c25e00,#ffb340);--bad:light-dark(#e0352b,#ff453a);--good:light-dark(#248a3d,#30d158);
- --b16:light-dark(#0f9fb5,#40c8e0);--b40:light-dark(#5856d6,#7d7aff);--b48:light-dark(#e8590c,#ff7a2f);--bx:light-dark(#8e8e93,#8e8e93);
+ 
  --sh:0 1px 2px rgb(0 0 0/.04),0 6px 20px rgb(0 0 0/.05);--glass:saturate(180%) blur(20px)}
 body{background:var(--bg)!important;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",system-ui,sans-serif!important;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
 h1,h2,h3,.mt,.kpi .v,.stat .big{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",system-ui,sans-serif;letter-spacing:-.022em}

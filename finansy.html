@@ -94,6 +94,17 @@ dialog::backdrop{background:rgba(10,12,16,.5)}
 .split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
 .bal{border-radius:12px;background:var(--soft);padding:12px 14px;display:grid;gap:2px}
 .bal .v{font-size:22px;font-weight:500;font-variant-numeric:tabular-nums}
+.miss{color:var(--bad);font-size:12px}
+.ptitle{display:none}
+@media print{
+  body.printing>*:not(#t-rep){display:none!important}
+  body.printing .noprint{display:none!important}
+  body.printing .ptitle{display:block}
+  body.printing .tw{overflow:visible;border:0}
+  body.printing th,body.printing td{position:static!important;padding:4px 6px;font-size:11px;white-space:normal}
+  body.printing #t-rep{padding:0;max-width:none}
+  @page{size:A4 landscape;margin:12mm}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -125,7 +136,9 @@ dialog::backdrop{background:rgba(10,12,16,.5)}
   <div class="tabs" role="tablist" id="tabs">
     <button role="tab" data-t="dash" aria-selected="true">Панель</button>
     <button role="tab" data-t="tbl" aria-selected="false">Взаєморозрахунки</button>
+    <button role="tab" data-t="cash" aria-selected="false">Кошти на рейс</button>
     <button role="tab" data-t="acc" aria-selected="false">Нарахування за рейси</button>
+    <button role="tab" data-t="rep" aria-selected="false">Звіти</button>
     <button role="tab" data-t="log" aria-selected="false">Журнал змін</button>
     <button role="tab" data-t="set" aria-selected="false">Налаштування</button>
   </div>
@@ -151,6 +164,32 @@ dialog::backdrop{background:rgba(10,12,16,.5)}
   <div class="bar" style="margin-bottom:12px"><button class="pri" id="addOpBtn">+ Операція</button><span class="small">Натисніть на ПІБ, щоб відкрити картку водія з повною історією.</span></div>
   <div class="tw"><table id="mainTbl"></table></div>
   <p class="small">Зарплатний залишок: <span class="pos">плюс</span> — компанія винна водієві, <span class="neg">мінус</span> — водій винен компанії, <span class="zero">0</span> — розрахунки закриті. «Кошти на руках» — окремий облік грошей на рейси (паркування, дороги, мийка), до зарплати не входить.</p>
+</section>
+
+<!-- Кошти на рейс -->
+<section class="band hide" id="t-cash">
+  <div class="bar" style="margin-bottom:12px">
+    <button class="pri" data-op="issue">+ Видати кошти</button><button data-op="expense">Витрата за чеком</button><button data-op="ret">Повернення залишку</button>
+  </div>
+  <span class="small" style="font-size:14px">Гроші на паркування, платні дороги, мийку та інші витрати рейсу. Вони не входять у зарплату. Водій звітує чеками, а невикористаний залишок повертає або його утримують із зарплати.</span>
+  <h2 style="margin:16px 0 8px">Залишки по водіях</h2>
+  <div class="tw"><table id="cashTbl"></table></div>
+  <h2 style="margin:20px 0 8px">Операції за період</h2>
+  <div class="tw"><table id="cashOps"></table></div>
+</section>
+
+<!-- Звіти -->
+<section class="band hide" id="t-rep">
+  <div class="bar noprint" style="margin-bottom:12px">
+    <select id="rKind" style="width:auto"></select>
+    <select id="rDrv" style="width:auto"></select>
+    <button class="pri" id="rXlsx">Excel</button><button id="rPdf">PDF / друк</button>
+  </div>
+  <p class="small noprint">Період береться з поля «Період» вище. Для PDF у вікні друку виберіть «Зберегти як PDF».</p>
+  <div class="ptitle"><b>Max Bus</b></div>
+  <h2 id="rTitle" style="margin:8px 0 2px"></h2>
+  <div class="small" id="rSub" style="margin-bottom:10px"></div>
+  <div class="tw"><table id="rTbl"></table></div>
 </section>
 
 <!-- Нарахування -->
@@ -338,7 +377,7 @@ const perText=()=>`${fmtD(pFrom)} — ${fmtD(pTo)}`;
 
 /* ---- розрахунки ---- */
 function summary(from,to){
-  const rows={};const R=d=>rows[d]||(rows[d]={trips:0,open:0,accr:0,bonus:0,adv:0,fine:0,pay:0,adj:0,close:0,ret:0,issue:0,spent:0,cashOpen:0,cash:0,pendFine:0});
+  const rows={};const R=d=>rows[d]||(rows[d]={wh:0,trips:0,open:0,accr:0,bonus:0,adv:0,fine:0,pay:0,adj:0,close:0,ret:0,issue:0,spent:0,cashOpen:0,cash:0,pendFine:0});
   allDrivers().forEach(R);
   for(const [,o] of opList()){const r=R(o.driver),e=eff(o);
     if(o.date<from){r.open+=e.sal;r.cashOpen+=e.cash}
@@ -348,7 +387,7 @@ function summary(from,to){
       case'accrual':r.accr+=o.a;break;case'bonus':r.bonus+=o.a;break;case'advance':r.adv+=o.a;break;case'payout':r.pay+=o.a;break;
       case'fine':if(o.status==='confirmed')r.fine+=o.a;else if(o.status==='pending')r.pendFine+=o.a;break;
       case'issue':r.issue+=o.a;break;case'expense':r.spent+=o.a;break;case'ret':r.ret+=o.a;break;
-      case'withhold':r.ret+=o.a;r.adj-=o.a;break;
+      case'withhold':r.ret+=o.a;r.wh+=o.a;r.adj-=o.a;break;
       case'adj':case'open':if(o.acc!=='cash')r.adj+=o.a;break}}
   for(const [,t] of doneTrips(from,to))(t.drivers||[]).forEach(d=>R(d).trips++);
   return rows}
@@ -428,9 +467,9 @@ $('oType').innerHTML=Object.entries(T).map(([k,t])=>`<option value="${k}">${t.n}
 function syncOp(){const t=$('oType').value;$('oCatL').classList.toggle('hide',!T[t].cat);$('oAccL').classList.toggle('hide',!T[t].signed);$('oSignL').classList.toggle('hide',!T[t].signed);$('oHint').textContent=HINT[t]||'';
   $('oDocL').firstChild.textContent=t==='expense'?'Чек (номер чи посилання на фото) — обовʼязково':'Чек або документ (номер чи посилання)';$('oDoc').required=t==='expense';$('oNote').required=t==='adj'}
 $('oType').onchange=syncOp;
-function openOp(drv,type){
+function openOp(drv,type,sumK){
   $('oDrv').innerHTML=allDrivers().map(n=>`<option>${esc(n)}</option>`).join('');if(drv)$('oDrv').value=drv;
-  $('oType').value=type||'advance';$('oDate').value=today()<=pTo&&today()>=pFrom?today():pTo;$('oSum').value='';$('oNote').value='';$('oDoc').value='';$('oSign').value='1';$('oAcc').value='sal';syncOp();openD($('opDlg'))}
+  $('oType').value=type||'advance';$('oDate').value=today()<=pTo&&today()>=pFrom?today():pTo;$('oSum').value=sumK?(sumK/100).toFixed(2).replace('.',','):'';$('oNote').value='';$('oDoc').value='';$('oSign').value='1';$('oAcc').value='sal';syncOp();openD($('opDlg'))}
 $('addOpBtn').onclick=()=>openOp(null,'advance');
 $('oCancel').onclick=()=>$('opDlg').close();
 $('opForm').addEventListener('submit',async e=>{e.preventDefault();
@@ -473,6 +512,92 @@ $('accGo').onclick=async()=>{
   if(await write(map,'accrual',`${n} рейсів`,`Нараховано за рейси: ${n} шт., разом ${money(tot)}, період ${perText()}`))setStatus(`Нараховано ${n} рейсів на ${money(tot)}.`);
   render()};
 
+/* ---- звіти: спільні дані ---- */
+function cashRows(from,to){
+  const rows={};const R=d=>rows[d]||(rows[d]={open:0,issue:0,parking:0,toll:0,wash:0,other:0,ret:0,wh:0,adj:0,close:0,noDoc:0});
+  for(const [,o] of opList()){const e=eff(o);if(!e.cash&&o.type!=='expense')continue;const r=R(o.driver);
+    if(o.date<from)r.open+=e.cash;if(o.date<=to)r.close+=e.cash;
+    if(o.date<from||o.date>to||o.void)continue;
+    if(o.type==='issue')r.issue+=o.a;else if(o.type==='expense'){r[o.cat||'other']+=o.a;if(!o.doc)r.noDoc++}
+    else if(o.type==='ret')r.ret+=o.a;else if(o.type==='withhold')r.wh+=o.a;else r.adj+=e.cash}
+  return rows}
+const REPORTS={
+  sal:{n:'Зарплати за період',f(from,to,dr){const sm=summary(from,to);return{cols:[['ПІБ','t'],['Рейси','n'],['Нараховано за рейси','m'],['Премії','m'],['Разом нараховано','m']],
+    rows:names(sm,dr).map(n=>{const r=sm[n];return[n,r.trips,r.accr,r.bonus,r.accr+r.bonus]})}}},
+  adv:{n:'Аванси за період',f:(from,to,dr)=>opsReport('advance',from,to,dr)},
+  pay:{n:'Виплати за період',f:(from,to,dr)=>opsReport('payout',from,to,dr)},
+  debts:{n:'Борги по кожному водію',f(from,to,dr){const sm=summary(from,to);return{cols:[['ПІБ','t'],['Залишок на початок','m'],['Нараховано і премії','m'],['Штрафи','m'],['Аванси і виплати','m'],['Коригування й утримання','m'],['Залишок на кінець','m'],['Стан','t']],
+    rows:names(sm,dr).map(n=>{const r=sm[n];return[n,r.open,r.accr+r.bonus,r.fine,r.adv+r.pay,r.adj,r.close,r.close>0?'компанія винна':r.close<0?'водій винен':'закрито']})}}},
+  owe:{n:'Загальна заборгованість перед водіями',f(from,to,dr){const sm=summary(from,to);return{cols:[['ПІБ','t'],['Компанія винна водієві','m']],rows:names(sm,dr).filter(n=>sm[n].close>0).map(n=>[n,sm[n].close])}}},
+  dowe:{n:'Борги водіїв перед компанією',f(from,to,dr){const sm=summary(from,to);return{cols:[['ПІБ','t'],['Водій винен компанії','m']],rows:names(sm,dr).filter(n=>sm[n].close<0).map(n=>[n,-sm[n].close])}}},
+  staff:{n:'Витрати на персонал',f(from,to,dr){const sm=summary(from,to);return{cols:[['ПІБ','t'],['Нараховано','m'],['Премії','m'],['Штрафи','m'],['Коригування','m'],['Витрати на персонал','m'],['Фактично виплачено','m']],
+    rows:names(sm,dr).map(n=>{const r=sm[n],adj=r.adj+r.wh;return[n,r.accr,r.bonus,r.fine,adj,r.accr+r.bonus-r.fine+adj,r.adv+r.pay]})}}},
+  cash:{n:'Видані кошти на рейси та звітність за ними',f(from,to,dr){const cr=cashRows(from,to);return{cols:[['ПІБ','t'],['На руках на початок','m'],['Видано','m'],['Паркування','m'],['Платні дороги','m'],['Мийка','m'],['Інші витрати','m'],['Повернено','m'],['Утримано із зарплати','m'],['Коригування','m'],['На руках на кінець','m']],
+    rows:names(cr,dr).map(n=>{const r=cr[n];return[n,r.open,r.issue,r.parking,r.toll,r.wash,r.other,r.ret,r.wh,r.adj,r.close]})}}},
+  cashops:{n:'Кошти на рейси: усі операції',f(from,to,dr){return{cols:[['Дата','t'],['ПІБ','t'],['Операція','t'],['Призначення','t'],['Сума','m'],['Чек / документ','t'],['Коментар','t']],
+    rows:opList().filter(([,o])=>!o.void&&['issue','expense','ret','withhold'].includes(o.type)&&o.date>=from&&o.date<=to&&(!dr||o.driver===dr)).map(([,o])=>[fmtD(o.date),o.driver,T[o.type].n,o.cat?CAT[o.cat]:'',o.a,o.doc||(o.type==='expense'?'немає чека':''),o.note||''])}}}
+};
+function names(rows,dr){return Object.keys(rows).filter(n=>!dr||n===dr).sort((a,b)=>a.localeCompare(b,'uk'))}
+function opsReport(type,from,to,dr){return{cols:[['Дата','t'],['ПІБ','t'],['Сума','m'],['Коментар','t'],['Хто вніс','t']],
+  rows:opList().filter(([,o])=>o.type===type&&!o.void&&o.date>=from&&o.date<=to&&(!dr||o.driver===dr)).map(([,o])=>[fmtD(o.date),o.driver,o.a,o.note||'',o.by||''])}}
+function buildReport(){const k=$('rKind').value||'sal',dr=$('rDrv').value,R=REPORTS[k].f(pFrom,pTo,dr);
+  R.title=REPORTS[k].n;R.sub=`Період: ${perText()}`+(dr?` · Водій: ${dr}`:' · Усі водії')+(['debts','owe','dowe'].includes(k)?` · Борги станом на ${fmtD(pTo)}`:'');
+  R.total=R.cols.map(([,t],i)=>i===0?'Разом':t==='t'?'':R.rows.reduce((a,r)=>a+(Number(r[i])||0),0));return R}
+function renderRep(){
+  if(!$('rKind').options.length)$('rKind').innerHTML=Object.entries(REPORTS).map(([k,r])=>`<option value="${k}">${r.n}</option>`).join('');
+  const cur=$('rDrv').value;$('rDrv').innerHTML='<option value="">Усі водії</option>'+allDrivers().map(n=>`<option>${esc(n)}</option>`).join('');$('rDrv').value=allDrivers().includes(cur)?cur:'';
+  const R=buildReport(),cell=(v,t)=>t==='m'?`<td>${money(v)}</td>`:t==='n'?`<td>${v}</td>`:`<td class="l">${esc(v)}</td>`;
+  $('rTitle').textContent=R.title;$('rSub').textContent=R.sub;
+  $('rTbl').innerHTML=`<thead><tr>${R.cols.map(([h,t])=>`<th class="${t==='t'?'l':''}">${h}</th>`).join('')}</tr></thead><tbody>`+
+    (R.rows.map(r=>`<tr>${r.map((v,i)=>cell(v,R.cols[i][1])).join('')}</tr>`).join('')||`<tr><td colspan="${R.cols.length}" class="l small">Даних за цей період немає.</td></tr>`)+
+    `</tbody>`+(R.rows.length>1||R.cols.some(c=>c[1]==='m')?`<tfoot><tr>${R.total.map((v,i)=>i===0?'<td>Разом</td>':R.cols[i][1]==='t'?'<td></td>':cell(v,R.cols[i][1])).join('')}</tr></tfoot>`:'')}
+['rKind','rDrv'].forEach(id=>$(id).onchange=()=>renderRep());
+$('rPdf').onclick=()=>{document.body.classList.add('printing');const off=()=>{document.body.classList.remove('printing');removeEventListener('afterprint',off)};addEventListener('afterprint',off);window.print();setTimeout(off,1000)};
+$('rXlsx').onclick=()=>{const R=buildReport(),fn=`MaxBus_${R.title.replace(/[^\p{L}\p{N}]+/gu,'_')}_${pFrom}_${pTo}.xlsx`;
+  const out=[[{v:'Max Bus · '+R.title,b:1}],[{v:R.sub}],[],R.cols.map(([h])=>({v:h,b:1})),...R.rows.map(r=>r.map((v,i)=>R.cols[i][1]==='m'?{n:v/100,m:1}:R.cols[i][1]==='n'?{n:v}:{v})),
+    R.total.map((v,i)=>i===0?{v:'Разом',b:1}:R.cols[i][1]==='m'?{n:v/100,m:1,b:1}:R.cols[i][1]==='n'?{n:v,b:1}:{v:''})];
+  const blob=new Blob([xlsx(out,R.cols.map(([h,t])=>t==='t'?Math.max(14,Math.min(40,h.length+4)):16))],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)};
+
+/* ---- мінімальний генератор .xlsx (без сторонніх бібліотек) ---- */
+function xlsx(rows,widths){
+  const x=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'');
+  const col=i=>{let s='';i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=(i-1-m)/26}return s};
+  const sd=rows.map((r,ri)=>`<row r="${ri+1}">${r.map((c,ci)=>{const ref=col(ci)+(ri+1),st=c.m&&c.b?3:c.m?1:c.b?2:0;
+    return c.n!==undefined?`<c r="${ref}" s="${st}"><v>${c.n}</v></c>`:`<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${x(c.v)}</t></is></c>`}).join('')}</row>`).join('');
+  const files={
+    '[Content_Types].xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>',
+    '_rels/.rels':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+    'xl/workbook.xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Звіт" sheetId="1" r:id="rId1"/></sheets></workbook>',
+    'xl/_rels/workbook.xml.rels':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>',
+    'xl/styles.xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="4" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
+    'xl/worksheets/sheet1.xml':`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${sd}</sheetData></worksheet>`};
+  return zip(files)}
+function zip(files){
+  const enc=new TextEncoder(),crcT=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;crcT[n]=c>>>0}
+  const crc=b=>{let c=0xFFFFFFFF;for(const x of b)c=crcT[(c^x)&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+  const parts=[],cent=[];let off=0;
+  for(const [name,txt] of Object.entries(files)){const nb=enc.encode(name),db=enc.encode(txt),c=crc(db);
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,0,true);h.setUint16(12,0x21,true);h.setUint32(14,c,true);h.setUint32(18,db.length,true);h.setUint32(22,db.length,true);h.setUint16(26,nb.length,true);h.setUint16(28,0,true);
+    parts.push(h.buffer,nb,db);
+    const ce=new DataView(new ArrayBuffer(46));ce.setUint32(0,0x02014b50,true);ce.setUint16(4,20,true);ce.setUint16(6,20,true);ce.setUint16(8,0x0800,true);ce.setUint16(10,0,true);ce.setUint16(12,0,true);ce.setUint16(14,0x21,true);ce.setUint32(16,c,true);ce.setUint32(20,db.length,true);ce.setUint32(24,db.length,true);ce.setUint16(28,nb.length,true);ce.setUint32(42,off,true);
+    cent.push(ce.buffer,nb);off+=30+nb.length+db.length}
+  const csz=cent.reduce((a,b)=>a+(b.byteLength),0),end=new DataView(new ArrayBuffer(22));const n=Object.keys(files).length;
+  end.setUint32(0,0x06054b50,true);end.setUint16(8,n,true);end.setUint16(10,n,true);end.setUint32(12,csz,true);end.setUint32(16,off,true);
+  return new Blob([...parts,...cent,end.buffer])}
+
+/* ---- кошти на рейс ---- */
+function renderCash(){
+  const cr=cashRows(pFrom,pTo),ns=names(cr,'');
+  $('cashTbl').innerHTML=`<thead><tr><th>ПІБ</th><th>На руках на початок</th><th>Видано</th><th>Звітовано чеками</th><th>Повернено</th><th>Утримано із зарплати</th><th>На руках зараз</th><th></th></tr></thead><tbody>`+
+    (ns.map(n=>{const r=cr[n],sp=r.parking+r.toll+r.wash+r.other;return`<tr><td><button class="lnk" data-d="${esc(n)}">${esc(n)}</button></td><td>${money(r.open)}</td><td>${money(r.issue)}</td><td>${money(sp)}${r.noDoc?`<div class="miss">без чека: ${r.noDoc}</div>`:''}</td><td>${money(r.ret)}</td><td>${money(r.wh)}</td><td class="${r.close>0?'pos':r.close<0?'neg':''}"><b style="font-weight:500">${money(r.close)}</b><div class="small">${r.close>0?'має відзвітувати або повернути':r.close<0?'перевитрата':'все звітовано'}</div></td><td>${r.close>0?`<button data-ret="${esc(n)}" data-k="${r.close}">Повернув</button> <button data-wh="${esc(n)}" data-k="${r.close}">Утримати із зарплати</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="8" class="l small">Коштів на рейси ще не видавали.</td></tr>')+'</tbody>';
+  const list=opList().filter(([,o])=>['issue','expense','ret','withhold'].includes(o.type)&&o.date>=pFrom&&o.date<=pTo).reverse();
+  $('cashOps').innerHTML=`<thead><tr><th>Дата</th><th class="l">ПІБ</th><th class="l">Операція</th><th class="l">Призначення</th><th>Сума</th><th class="l">Чек / документ</th><th class="l">Коментар</th></tr></thead><tbody>`+
+    (list.map(([,o])=>`<tr class="${o.void?'void':''}"><td>${fmtD(o.date)}</td><td class="l">${esc(o.driver)}</td><td class="l">${esc(T[o.type].n)}</td><td class="l">${o.cat?CAT[o.cat]:''}</td><td>${money(o.a)}</td><td class="l">${o.doc?esc(o.doc):o.type==='expense'?'<span class="miss">немає чека</span>':''}</td><td class="l small">${esc(o.note||'')}</td></tr>`).join('')||'<tr><td colspan="7" class="l small">За цей період операцій немає.</td></tr>')+'</tbody>'}
+$('t-cash').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.op)openOp(null,b.dataset.op);else if(b.dataset.d)openDriver(b.dataset.d);
+  else if(b.dataset.ret)openOp(b.dataset.ret,'ret',+b.dataset.k);else if(b.dataset.wh)openOp(b.dataset.wh,'withhold',+b.dataset.k)};
+
 /* ---- журнал ---- */
 function renderLog(){
   const l=Object.values(logs).filter(Boolean).sort((a,b)=>b.at-a.at).slice(0,500);
@@ -500,11 +625,11 @@ $('signOut').onclick=()=>Store.signOut();
 $('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;render()};
 function render(){
   [...$('tabs').children].forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
-  ['dash','tbl','acc','log','set'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==tab));
+  ['dash','tbl','cash','acc','rep','log','set'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==tab));
   $('periodBar').classList.toggle('hide',tab==='log'||tab==='set');
   $('pTitle').textContent=$('pMonth').value?monName($('pMonth').value):perText();
   if(!me||!myRole)return;
-  if(tab==='dash')renderDash();if(tab==='tbl')renderTbl();if(tab==='acc')renderAcc();if(tab==='log')renderLog();if(tab==='set')renderSet();
+  if(tab==='dash')renderDash();if(tab==='tbl')renderTbl();if(tab==='acc')renderAcc();if(tab==='cash')renderCash();if(tab==='rep')renderRep();if(tab==='log')renderLog();if(tab==='set')renderSet();
   if(curDrv&&$('drvDlg').open)drawDriver()}
 
 /* ---- вхід і доступ ---- */

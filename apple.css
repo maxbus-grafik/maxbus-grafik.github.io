@@ -96,3 +96,31 @@ table.cards td:first-child{background:none;font-size:17px;font-weight:600;paddin
 .kpi .l,.bal .l{font-size:15px}
 .small{font-size:14px}
 dialog:focus,dialog:focus-visible{outline:none}
+
+/* v2: Apple Design Language + преміальна бізнес-панель */
+html.v2{--bg:light-dark(#f5f5f7,#0a0a0c)!important;--card:light-dark(#fff,#161618)!important;--line:light-dark(rgb(0 0 0/.08),rgb(255 255 255/.09))!important;--mute:light-dark(#6e6e73,#8e8e93)!important;--a:light-dark(#007aff,#0a84ff)!important;--hi:light-dark(#ff9500,#ff9f0a)!important;--hiTxt:light-dark(#c25e00,#ffb340)!important;
+ --sh2:0 0 0 .5px var(--line),0 1px 2px rgb(0 0 0/.04),0 12px 32px -12px rgb(0 0 0/.14);--disp:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Helvetica Neue",system-ui,sans-serif}
+html.v2 body{font-feature-settings:"tnum" 1}
+html.v2 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(1100px 560px at 88% -12%,rgb(255 159 10/.10),transparent 60%),radial-gradient(900px 500px at -10% 110%,rgb(10 132 255/.06),transparent 60%)}
+html.v2 .app{box-shadow:0 0 0 .5px var(--line),0 12px 32px -16px rgb(0 0 0/.22)!important}
+html.v2 .mt,html.v2 h1{font-family:var(--disp)!important;font-weight:700!important;letter-spacing:-.028em!important}
+html.v2 h2,html.v2 h3{font-family:var(--disp);letter-spacing:-.022em}
+html.v2 .card,html.v2 .ti,html.v2 .box{background:var(--card)!important;border:0!important;border-radius:22px!important;box-shadow:var(--sh2)!important}
+html.v2 .kpi{border:0!important;border-radius:22px!important;box-shadow:var(--sh2)!important;background:var(--card)!important}
+html.v2 .kpi .v,html.v2 .bal .v,html.v2 .big{font-family:var(--disp);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+html.v2 .kpi .l{font-weight:600;color:var(--mute)}
+html.v2 .bal,html.v2 .kpi.hero,html.v2 .hero{background:radial-gradient(520px 240px at 100% 0,rgb(255 159 10/.38),transparent 60%),linear-gradient(160deg,#232326,#111113)!important;color:#fff!important;border-radius:24px!important;box-shadow:0 0 0 .5px rgb(255 255 255/.06),0 24px 48px -20px rgb(0 0 0/.5)!important}
+html.v2 .bal .small,html.v2 .bal .l{color:rgb(255 255 255/.62)!important}
+html.v2 .bal .v{background:linear-gradient(180deg,#fff,#ffd9a0);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+html.v2 button.pri,html.v2 .pri{background:linear-gradient(180deg,#ffae2e,#ff9500)!important;color:#fff!important;border:0!important;box-shadow:0 8px 20px -8px rgb(255 149 0/.6),inset 0 1px 0 rgb(255 255 255/.25)!important}
+html.v2 .tw{border-radius:20px!important;box-shadow:var(--sh2)!important;border:0!important;background:var(--card)}
+html.v2 th{font-size:12px!important;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)!important;font-weight:600!important}
+html.v2 td{font-variant-numeric:tabular-nums}
+html.v2 .chip[aria-pressed=true],html.v2 .tabs [aria-selected=true]{box-shadow:0 1px 3px rgb(0 0 0/.12),0 0 0 .5px rgb(0 0 0/.04)!important}
+html.v2 dialog,html.v2 .dlg{border-radius:24px!important;box-shadow:0 30px 80px -20px rgb(0 0 0/.45)!important;border:0!important}
+html.v2 input,html.v2 select,html.v2 textarea{border-radius:12px!important}
+@media(hover:hover){html.v2 .card,html.v2 .kpi{transition:transform .35s cubic-bezier(.32,.72,0,1),box-shadow .35s}html.v2 .kpi:hover{transform:translateY(-2px)}}
+@media (prefers-reduced-motion:reduce){html.v2 .card,html.v2 .kpi{transition:none}}
+
+html.v2 .gate{background:radial-gradient(900px 500px at 80% -10%,rgb(255 159 10/.16),transparent 60%),var(--bg)!important}html.v2 .gbtn{box-shadow:var(--sh2)!important;border:0!important}
+@media print{html.v2 body::before{display:none}html.v2 .card,html.v2 .kpi,html.v2 .tw{box-shadow:none!important}}

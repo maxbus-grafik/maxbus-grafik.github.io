@@ -185,6 +185,10 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 .fr .top{display:flex;justify-content:space-between;gap:12px;align-items:center}.fr .top b{font-weight:600;white-space:nowrap}
 .fr .bar2{height:6px;border-radius:3px;background:var(--hi)}.fr .bar2.neg{background:var(--bad)}
 .fr .top b.pos{color:var(--hiTxt)}.fr .top b.neg{color:var(--bad)}.fr .s{font-size:14px;color:var(--mute)}
+.hq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media(min-width:900px){.hq{grid-template-columns:repeat(4,minmax(0,1fr))}}.hq button{min-height:50px}
+.fr .n{background:var(--hi);color:#fff;border-radius:999px;min-width:24px;height:24px;display:inline-grid;place-items:center;font-size:13px;font-weight:700;margin-right:10px}
+.fr .dot{width:12px;height:12px;border-radius:50%;display:inline-block;margin-right:10px;flex:none}
+.fattn{background:color-mix(in srgb,var(--hi) 12%,var(--card))!important}
 .fempty{padding:14px 16px;color:var(--mute);font-size:14px}
 @media print{#fnav{display:none!important}body{padding:0!important}}
 @media (prefers-reduced-motion:reduce){#fnav,#fnav *{transition:none!important}}
@@ -239,6 +243,16 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 
 <!-- Панель -->
 <section class="band" id="t-dash">
+  <div class="fcols" style="margin-top:0">
+    <div><h2>Потребує уваги</h2><div class="card flist" id="hAtt"></div></div>
+    <div><h2>Сьогодні</h2><div class="card flist" id="hToday"></div></div>
+  </div>
+  <h2 style="margin-top:22px" id="hMoneyT">Гроші</h2>
+  <div class="kpi fbig"><span class="v" id="hBig"></span><span class="l">Компанія винна водіям і менеджерам</span></div>
+  <div class="kpis fk" id="hK"></div>
+  <h2 style="margin-top:22px">Швидкі дії</h2>
+  <div class="hq"><button class="pri" data-hq="advance">+ Видати аванс</button><button data-hq="issue">+ Кошти на рейс</button><button data-nt="rep">Звіти</button><button data-nt="set">Хто має доступ</button></div>
+  <h2 style="margin-top:22px">Усі показники за період</h2>
   <div class="kpis" id="kpis"></div>
   <p class="small" id="kpiNote"></p>
 </section>
@@ -551,23 +565,42 @@ function summary(from,to,g){
 /* ---- фінанси: огляд (ті самі розрахунки, що в Панелі й Взаєморозрахунках) ---- */
 function prevBounds(){if(!$('pMonth').value)return null;const [y,m]=$('pMonth').value.split('-').map(Number),d=new Date(y,m-2,1);return monthBounds(`${d.getFullYear()}-${pad(d.getMonth()+1)}`)}
 function finTotals(f,t){const ent=[...Object.entries(summary(f,t)),...Object.entries(summary(f,t,'m'))],all=ent.map(x=>x[1]);return{ent,all,accr:all.reduce((a,r)=>a+r.accr,0),adv:all.reduce((a,r)=>a+r.adv,0),trips:doneTrips(f,t).length}}
-function renderFin(){
+function finMoney(){
   const cur=finTotals(pFrom,pTo),pb=prevBounds(),prev=pb&&finTotals(pb[0],pb[1]),pm=pb&&['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'][+pb[0].slice(5,7)-1];
   const pct=(a,b,up)=>{if(!prev||!b)return'';const d=Math.round((a-b)/b*100);if(!d)return'';return `<span class="d ${(d>0)===up?'up':'dn'}">${d>0?'↑':'↓'} ${Math.abs(d)}% до ${pm}</span>`};
   const dif=(a,b)=>{if(!prev)return'';const d=a-b;if(!d)return'';return `<span class="d ${d>0?'dn':'up'}">${d>0?'↑':'↓'} ${Math.abs(d)} до ${pm}</span>`};
   const owe=cur.all.reduce((a,r)=>a+Math.max(0,r.close),0),cash=Object.values(cashRows(pFrom,pTo)).reduce((a,r)=>a+Math.max(0,r.close),0);
-  $('finBig').textContent=money(owe);
-  $('finK').innerHTML=[['Нараховано зарплати',money(cur.accr),prev?pct(cur.accr,prev.accr,true):''],['Видано авансів',money(cur.adv),prev?pct(cur.adv,prev.adv,true):''],
+  return [money(owe),[['Нараховано зарплати всім',money(cur.accr),prev?pct(cur.accr,prev.accr,true):''],['Видано авансів',money(cur.adv),prev?pct(cur.adv,prev.adv,true):''],
     ['Гроші на руках у водіїв',money(cash),''],[$('pMonth').value?'Рейсів у '+monName($('pMonth').value).split(' ')[0].toLowerCase().replace(/ень$/,'ні').replace(/ий$/,'ому').replace(/пад$/,'паді'):'Рейсів за період',String(cur.trips),prev?dif(cur.trips,prev.trips):'']]
-    .map(([l,v,d])=>`<div class="kpi"><span class="v">${v}</span><span class="l">${l}</span>${d}</div>`).join('');
+    .map(([l,v,d])=>`<div class="kpi"><span class="v">${v}</span><span class="l">${l}</span>${d}</div>`).join('')]}
+function renderFin(){const [big,k]=finMoney(),cur=finTotals(pFrom,pTo);$('finBig').textContent=big;$('finK').innerHTML=k;
   const ppl=cur.ent.map(([n,r])=>[n,r.close]).filter(([,v])=>v),mx=Math.max(1,...ppl.map(([,v])=>Math.abs(v)));
   $('finBal').innerHTML=ppl.sort((a,b)=>b[1]-a[1]).map(([n,v])=>`<button type="button" class="fr" data-d="${esc(n)}"><span class="top"><span>${esc(disp(n))}${isM(n)?' <span class="s">· менеджер</span>':''}</span><b class="${cls(v)}">${v<0?'винен '+money(-v):money(v)}</b></span><span class="bar2 ${v<0?'neg':''}" style="width:${Math.max(4,Math.abs(v)/mx*100)}%"></span></button>`).join('')||'<div class="fempty">Усі розрахунки закриті.</div>';
   const last=opList().filter(([,o])=>!o.void&&o.date>=pFrom&&o.date<=pTo).slice(-8).reverse();
   $('finOps').innerHTML=last.map(([,o])=>{const e=eff(o),v=e.sal||e.cash;return `<button type="button" class="fr" data-d="${esc(o.driver)}"><span class="top"><span>${esc(disp(o.driver))}<br><span class="s">${fmtD(o.date).slice(0,5)} · ${esc(opName(o))}</span></span><b class="${cls(v)}">${v<0?'−'+money(-v):money(v)}</b></span></button>`}).join('')||'<div class="fempty">За цей період операцій немає.</div>'}
 $('t-fin').onclick=e=>{const b=e.target.closest('[data-d]');if(b)openDriver(b.dataset.d)};
 
+/* ---- головна: що потребує уваги, що сьогодні, гроші, швидкі дії ---- */
+const BUSC={16:'#26a69a',40:'#7986cb',48:'#e07a45'};
+function renderHome(){
+  const fines=Object.values(ops).filter(o=>o&&o.type==='fine'&&o.status==='pending'&&!o.void).length;
+  const disc=discrepancies(pFrom,pTo).length+mDisc(pFrom,pTo).length;
+  const n=new Date(),pmK=kOf(new Date(n.getFullYear(),n.getMonth()-1,1)).slice(0,7),pmOpen=!closed[pmK]&&opList().some(([,o])=>o.date.startsWith(pmK));
+  const A=[[fines,'Штрафи чекають підтвердження','tbl'],[disc,'Нарахування не збігаються з графіком','acc'],[pmOpen?1:0,monName(pmK).split(' ')[0]+' ще не закрито','mon']].filter(x=>x[0]);
+  $('hAtt').classList.toggle('fattn',A.length>0);
+  $('hAtt').innerHTML=A.map(([c,t,k])=>`<button type="button" class="fr" data-nt="${k}"><span class="top"><span style="display:flex;align-items:center"><span class="n">${c}</span>${t}</span><span class="s">›</span></span></button>`).join('')||'<div class="fempty">Усе гаразд, нічого не чекає.</div>';
+  const td=today(),tt=Object.values(trips).filter(t=>t&&t.date===td).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+  const T_=tt.map(t=>{const back=t.dir==='back',ds=(t.drivers||[]).map(d=>String(d).split(' ')[0]).join(', ');return `<div class="fr"><span class="top"><span style="display:flex;align-items:flex-start"><span class="dot" style="background:${BUSC[t.bus]||'var(--mute)'};margin-top:6px"></span><span>${t.bus?'Автобус '+esc(t.bus)+' місць':'Рейс'}<br><span class="s">${esc(t.route||(back?'Повернення':'Виїзд'))}${ds?' · '+esc(ds):''}</span></span></span><span class="s">${back?'повернення':'виїзд'}${t.time?' '+esc(t.time):''}</span></span></div>`});
+  const sh=mdays[td]||{},tp=id=>(mcfg.types||[]).find(t=>t&&t.id===id),onS=[0,1].map(p=>{const x=sh['p'+p],t=x&&tp(x.t);return t&&t.w?(mcfg.names||[])[p]:null}).filter(Boolean);
+  if(onS.length)T_.push(`<div class="fr"><span class="top"><span style="display:flex;align-items:flex-start"><span class="dot" style="background:var(--a,#007aff);margin-top:6px"></span><span>На зміні: ${onS.map(esc).join(', ')}<br><span class="s">менеджери</span></span></span></span></div>`);
+  $('hToday').innerHTML=T_.join('')||'<div class="fempty">Сьогодні рейсів і змін немає.</div>';
+  const [big,k]=finMoney();$('hBig').textContent=big;$('hK').innerHTML=k;
+  $('hMoneyT').textContent='Гроші · '+($('pMonth').value?monName($('pMonth').value).split(' ')[0].toLowerCase():perText())}
+$('t-dash').addEventListener('click',e=>{const q=e.target.closest('[data-hq]');if(q)openOp(null,q.dataset.hq)});
+
 /* ---- панель ---- */
 function renderDash(){
+  renderHome();
   const rows=Object.values(summary(pFrom,pTo)),sum=f=>rows.reduce((a,r)=>a+f(r),0);
   const K=[
     ['Нараховано зарплати',sum(r=>r.accr)],

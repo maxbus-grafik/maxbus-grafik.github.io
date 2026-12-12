@@ -142,6 +142,7 @@ if(/[?&]embed\b/.test(location.search))document.documentElement.classList.add('e
 <style>
 html.emb .app .logo,html.emb .app .brand,html.emb #tabG{display:none}
 html.emb .app{border-radius:20px!important}
+@media(max-width:899px){html.emb body{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}html.emb .fab{bottom:calc(100px + env(safe-area-inset-bottom,0px))!important}}
 </style>
 <link rel="stylesheet" href="apple.css">
 </head>

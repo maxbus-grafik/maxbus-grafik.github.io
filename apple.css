@@ -114,7 +114,7 @@ html.v2 .bal .small,html.v2 .bal .l{color:rgb(255 255 255/.62)!important}
 html.v2 .bal .v{background:linear-gradient(180deg,#fff,#ffd9a0);-webkit-background-clip:text;background-clip:text;color:transparent!important}
 html.v2 button.pri,html.v2 .pri{background:linear-gradient(180deg,#ffae2e,#ff9500)!important;color:#fff!important;border:0!important;box-shadow:0 8px 20px -8px rgb(255 149 0/.6),inset 0 1px 0 rgb(255 255 255/.25)!important}
 html.v2 .tw{border-radius:20px!important;box-shadow:var(--sh2)!important;border:0!important;background:var(--card)}
-html.v2 th{font-size:12px!important;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)!important;font-weight:600!important}
+html.v2 th{font-size:13px!important;text-transform:none;letter-spacing:0;color:var(--mute)!important;font-weight:600!important}
 html.v2 td{font-variant-numeric:tabular-nums}
 html.v2 .chip[aria-pressed=true],html.v2 .tabs [aria-selected=true]{box-shadow:0 1px 3px rgb(0 0 0/.12),0 0 0 .5px rgb(0 0 0/.04)!important}
 html.v2 dialog,html.v2 .dlg{border-radius:24px!important;box-shadow:0 30px 80px -20px rgb(0 0 0/.45)!important;border:0!important}

@@ -207,6 +207,28 @@ input.sw{appearance:none;-webkit-appearance:none;width:51px!important;height:31p
 input.sw::before{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgb(0 0 0/.25);transition:transform .25s}
 input.sw:checked{background:#34c759!important}input.sw:checked::before{transform:translateX(20px)}
 .fempty{padding:14px 16px;color:var(--mute);font-size:14px}
+/* Як у макеті: компактна шапка розділів, період-пігулка, картки дій */
+.hback{display:none;border:0;background:none;color:var(--a);font:inherit;font-size:17px;min-height:44px;padding:0 8px 0 0;cursor:pointer;white-space:nowrap;flex:none}
+body.sub header.app .logo,body.sub #pBrand{display:none}
+body.sub header.app .ab{position:relative;justify-content:center;min-height:44px}
+body.sub header.app .ttl{text-align:center}
+body.sub #pTitle{font-size:17px;font-weight:600}
+body.sub .hback{display:block;position:absolute;left:0;top:50%;transform:translateY(-50%)}
+@media(min-width:900px){body.sub .hback{display:none}}
+.status:empty{display:none}
+.pbar{gap:8px;flex-wrap:wrap}.pbar select{width:auto;border-radius:999px;font-weight:600;padding-right:34px}
+.pcus{display:none;align-items:center;gap:8px;flex-wrap:wrap}.pcus.on{display:flex}.pcus input{width:auto}
+.tbig{display:grid;gap:4px;margin:2px 0 14px}.tbig .v{font-size:clamp(32px,7vw,40px);font-weight:700;letter-spacing:-.02em}.tbig .l{color:var(--mute);font-size:15px}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;max-width:620px;justify-content:start;justify-items:stretch}.acts>button{margin:0;width:100%}
+.acts button,.hq button{min-height:50px;border:0;border-radius:14px;padding:10px;background:var(--card);box-shadow:var(--sh);color:var(--a);font-weight:600}
+@media(min-width:900px){header.app{max-width:1120px;margin:16px auto 0!important}.band,.status{max-width:1120px!important}}
+.acts:has(>button:only-child){grid-template-columns:minmax(0,220px)}
+@media(max-width:899px){table .lnk{font-size:17px!important;font-weight:600!important;color:var(--ink)!important}}
+.acts button.pri{background:var(--hi);color:var(--hiInk)}
+.rit{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:50px;padding:6px 16px;border:0;border-radius:0;background:none;color:var(--ink);font:inherit;font-size:16px;font-weight:400;text-align:left;cursor:pointer;position:relative}
+.rit+.rit::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--line)}
+.rit[aria-checked=true]{color:var(--a);font-weight:500}.rit[aria-checked=true]::after{content:"✓";font-weight:700}
+.hall{margin-top:22px}.hall summary{cursor:pointer;font-weight:600;color:var(--a);padding:8px 0;list-style:none}.hall summary::-webkit-details-marker{display:none}.hall summary::after{content:" ›"}.hall[open] summary::after{content:" ⌄"}
 @media print{#fnav{display:none!important}body{padding:0!important}}
 @media (prefers-reduced-motion:reduce){#fnav,#fnav *{transition:none!important}}
 </style>
@@ -233,6 +255,7 @@ input.sw:checked{background:#34c759!important}input.sw:checked::before{transform
 
 <header class="app">
   <div class="ab">
+    <button type="button" class="hback" data-nt="more" aria-label="Назад до «Ще»">‹ Ще</button>
     <img class="logo" alt="" src="icon.png">
     <div class="ttl"><span class="brand" id="pBrand">Max Bus · фінанси, зарплати, взаєморозрахунки</span><div class="mt" id="pTitle">Фінанси</div></div>
   </div>
@@ -251,10 +274,9 @@ input.sw:checked{background:#34c759!important}input.sw:checked::before{transform
 <div class="status" id="status">Завантаження…</div>
 
 <section class="band" id="periodBar" style="padding-bottom:0">
-  <div class="bar">
-    <span class="lab">Період:</span>
-    <select id="pMonth" style="width:auto"></select>
-    <span class="lab">або з</span><input type="date" id="pFrom"><span class="lab">по</span><input type="date" id="pTo">
+  <div class="bar pbar">
+    <select id="pMonth" aria-label="Період"></select>
+    <span class="pcus" id="pCus"><span class="lab">з</span><input type="date" id="pFrom" aria-label="Початок періоду"><span class="lab">по</span><input type="date" id="pTo" aria-label="Кінець періоду"></span>
   </div>
 </section>
 
@@ -268,10 +290,10 @@ input.sw:checked{background:#34c759!important}input.sw:checked::before{transform
   <div class="kpi fbig"><span class="v" id="hBig"></span><span class="l">Компанія винна водіям і менеджерам</span></div>
   <div class="kpis fk" id="hK"></div>
   <h2 style="margin-top:22px">Швидкі дії</h2>
-  <div class="hq"><button class="pri" data-hq="advance">+ Видати аванс</button><button data-hq="issue">+ Кошти на рейс</button><button data-nt="rep">Звіти</button><button data-nt="set">Хто має доступ</button></div>
-  <h2 style="margin-top:22px">Усі показники за період</h2>
+  <div class="hq"><button data-hq="advance">+ Видати аванс</button><button data-hq="issue">+ Кошти на рейс</button><button data-nt="rep">Звіти</button><button data-nt="set">Хто має доступ</button></div>
+  <details class="hall"><summary>Усі показники за період</summary>
   <div class="kpis" id="kpis"></div>
-  <p class="small" id="kpiNote"></p>
+  <p class="small" id="kpiNote"></p></details>
 </section>
 
 <!-- Фінанси: огляд для директора -->
@@ -296,14 +318,16 @@ input.sw:checked{background:#34c759!important}input.sw:checked::before{transform
 
 <!-- Взаєморозрахунки -->
 <section class="band hide" id="t-tbl">
-  <div class="bar" style="margin-bottom:12px"><button class="pri" id="addOpBtn">+ Операція</button><span class="small">Натисніть на ПІБ, щоб відкрити картку водія з повною історією.</span></div>
+  <div class="tbig"><span class="v" id="tblBig"></span><span class="l" id="tblNote"></span></div>
+  <div class="acts" style="margin-bottom:6px"><button class="pri" id="addOpBtn">+ Операція</button></div>
+  <h2 style="margin:18px 0 2px">Водії</h2><p class="small" style="margin:0 0 10px">Суми в гривнях. Натисніть на ПІБ, щоб відкрити картку водія з повною історією.</p>
   <div class="tw"><table id="mainTbl"></table></div>
   <p class="small">Зарплатний залишок: <span class="pos">плюс</span> — компанія винна водієві, <span class="neg">мінус</span> — водій винен компанії, <span class="zero">0</span> — розрахунки закриті. «Кошти на руках» — окремий облік грошей на рейси (паркування, дороги, мийка), до зарплати не входить.</p>
 </section>
 
 <!-- Менеджери -->
 <section class="band hide" id="t-mgr">
-  <div class="bar" style="margin-bottom:12px"><button class="pri" id="mAddOp">+ Операція</button><span class="small">Натисніть на імʼя, щоб відкрити картку менеджера з повною історією. Гроші менеджерів рахуються окремо від водіїв.</span></div>
+  <div class="acts" style="margin-bottom:6px"><button class="pri" id="mAddOp">+ Операція</button></div><p class="small" style="margin:0 0 12px">Натисніть на імʼя, щоб відкрити картку менеджера з повною історією. Гроші менеджерів рахуються окремо від водіїв.</span></div>
   <div class="tw"><table id="mgrTbl"></table></div>
   <div class="card" style="display:grid;gap:12px;margin-top:16px">
     <h2 style="margin:0">Нарахування за робочі зміни</h2>
@@ -320,7 +344,7 @@ input.sw:checked{background:#34c759!important}input.sw:checked::before{transform
 
 <!-- Кошти на рейс -->
 <section class="band hide" id="t-cash">
-  <div class="bar" style="margin-bottom:12px">
+  <div class="acts" style="margin-bottom:12px">
     <button class="pri" data-op="issue">+ Видати кошти</button><button data-op="expense">Витрата за чеком</button><button data-op="ret">Повернення залишку</button>
   </div>
   <span class="small" style="font-size:14px">Гроші на паркування, платні дороги, мийку та інші витрати рейсу. Вони не входять у зарплату. Водій звітує чеками, а невикористаний залишок повертає або його утримують із зарплати.</span>
@@ -332,12 +356,15 @@ input.sw:checked{background:#34c759!important}input.sw:checked::before{transform
 
 <!-- Звіти -->
 <section class="band hide" id="t-rep">
-  <div class="bar noprint" style="margin-bottom:12px">
-    <select id="rKind" style="width:auto"></select>
-    <select id="rDrv" style="width:auto"></select>
-    <button class="pri" id="rXlsx">Excel</button><button id="rPdf">PDF / друк</button>
+  <div class="noprint" style="display:grid;gap:10px;max-width:620px;margin-bottom:12px">
+    <h2 style="margin:0 4px">Звіт</h2>
+    <select id="rKind" class="hide" aria-hidden="true" tabindex="-1"></select>
+    <div class="sbox rlist" id="rKindL" role="radiogroup" aria-label="Звіт"></div>
+    <label class="small" for="rDrv" style="margin:6px 4px 0">Хто</label>
+    <select id="rDrv"></select>
+    <div class="acts"><button class="pri" id="rXlsx">Excel</button><button id="rPdf">PDF / друк</button></div>
   </div>
-  <p class="small noprint">Період береться з поля «Період» вище. Для PDF у вікні друку виберіть «Зберегти як PDF».</p>
+  <p class="small noprint">Період вибирається вгорі. Для PDF у вікні друку виберіть «Зберегти як PDF».</p>
   <div class="ptitle"><b>Max Bus</b></div>
   <h2 id="rTitle" style="margin:8px 0 2px"></h2>
   <div class="small" id="rSub" style="margin-bottom:10px"></div>
@@ -482,7 +509,7 @@ const fmtT=t=>{const d=new Date(t);return d.toLocaleDateString('uk-UA')+' '+d.to
 const money=k=>(k/100).toLocaleString('uk-UA',{minimumFractionDigits:2,maximumFractionDigits:2})+' ₴';
 const toK=s=>{const v=Number(String(s).replace(/\s/g,'').replace(',','.'));return Number.isFinite(v)?Math.round(v*100):NaN};
 const cls=v=>v>0?'pos':v<0?'neg':'zero';
-function setStatus(t,warn){const s=$('status');s.textContent=t;s.className='status'+(warn?' warn':'')}
+let stT;function setStatus(t,warn){const s=$('status');clearTimeout(stT);s.textContent=t==='Онлайн'?'':t;s.className='status'+(warn?' warn':'');if(!warn&&t!=='Онлайн')stT=setTimeout(()=>{if(s.textContent===t)s.textContent=''},5000)}
 function openD(d){try{d.showModal()}catch(e){d.setAttribute('open','')}}
 
 /* ---- сховище: Firebase або демо на цьому пристрої ---- */
@@ -673,6 +700,8 @@ function renderDash(){
 /* ---- таблиця взаєморозрахунків ---- */
 function renderTbl(){
   const sm=summary(pFrom,pTo),names=Object.keys(sm).sort((a,b)=>a.localeCompare(b,'uk'));
+  {const rs=Object.values(sm),ow=rs.reduce((x,r)=>x+Math.max(0,r.close),0),th=rs.reduce((x,r)=>x+Math.max(0,-r.close),0);$('tblBig').textContent=money(ow);
+   $('tblNote').textContent=`компанія винна водіям станом на ${fmtD(pTo<today()?pTo:today())}`+(th?`. Водії винні компанії ${money(th)}`:'')+'.'}
   const cols=[['trips','Рейси',1],['open','На початок'],['accr','Нараховано'],['bonus','Премії'],['adv','Аванси'],['fine','Штрафи'],['pay','Виплати'],['adj','Коригування'],['ret','Повернення коштів'],['close','Залишок'],['cash','Кошти на руках']];
   const cell=(k,v,isN)=>isN?`<td>${v}</td>`:(k==='close'?`<td class="${cls(v)}"><b style="font-weight:500">${money(v)}</b><div class="small">${v>0?'компанія винна':v<0?'водій винен':'закрито'}</div></td>`:k==='open'||k==='adj'?`<td class="${v?cls(v):''}">${money(v)}</td>`:k==='cash'?`<td class="${v>0?'pos':''}">${money(v)}</td>`:`<td>${money(v)}</td>`);
   const tot={};cols.forEach(([k])=>tot[k]=names.reduce((a,n)=>a+sm[n][k],0));
@@ -847,6 +876,7 @@ function buildReport(){const k=$('rKind').value||'sal',dr=$('rDrv').value,R=REPO
   R.total=R.cols.map(([,t],i)=>i===0?'Разом':t==='t'?'':R.rows.reduce((a,r)=>a+(Number(r[i])||0),0));return R}
 function renderRep(){
   if(!$('rKind').options.length)$('rKind').innerHTML=Object.entries(REPORTS).map(([k,r])=>`<option value="${k}">${r.n}</option>`).join('');
+  {const kv=$('rKind').value||'sal';$('rKindL').innerHTML=Object.entries(REPORTS).map(([k,r])=>`<button type="button" class="rit" role="radio" aria-checked="${k===kv}" data-rk="${k}">${r.n}</button>`).join('')}
   const mg=REPORTS[$('rKind').value||'sal'].g==='m',pl=mg?allManagers():allDrivers(),cur=$('rDrv').value;$('rDrv').innerHTML=`<option value="">${mg?'Усі менеджери':'Усі водії'}</option>`+pl.map(n=>`<option value="${esc(n)}">${esc(disp(n))}</option>`).join('');$('rDrv').value=pl.includes(cur)?cur:'';
   const R=buildReport(),cell=(v,t)=>t==='m'?`<td>${money(v)}</td>`:t==='n'?`<td>${v}</td>`:`<td class="l">${esc(v)}</td>`;
   $('rTitle').textContent=R.title;$('rSub').textContent=R.sub;
@@ -854,6 +884,7 @@ function renderRep(){
     (R.rows.map(r=>`<tr>${r.map((v,i)=>cell(v,R.cols[i][1])).join('')}</tr>`).join('')||`<tr><td colspan="${R.cols.length}" class="l small">Даних за цей період немає.</td></tr>`)+
     `</tbody>`+(R.rows.length>1||R.cols.some(c=>c[1]==='m')?`<tfoot><tr>${R.total.map((v,i)=>i===0?'<td>Разом</td>':R.cols[i][1]==='t'?'<td></td>':cell(v,R.cols[i][1])).join('')}</tr></tfoot>`:'')}
 ['rKind','rDrv'].forEach(id=>$(id).onchange=()=>{renderRep();labelTables()});
+$('rKindL').onclick=e=>{const b=e.target.closest('[data-rk]');if(!b)return;$('rKind').value=b.dataset.rk;$('rKind').onchange()};
 $('rPdf').onclick=()=>{document.body.classList.add('printing');const off=()=>{document.body.classList.remove('printing');removeEventListener('afterprint',off)};addEventListener('afterprint',off);window.print();setTimeout(off,1000)};
 $('rXlsx').onclick=()=>{const R=buildReport(),fn=`MaxBus_${R.title.replace(/[^\p{L}\p{N}]+/gu,'_')}_${pFrom}_${pTo}.xlsx`;
   const out=[[{v:'Max Bus · '+R.title,b:1}],[{v:R.sub}],[],R.cols.map(([h])=>({v:h,b:1})),...R.rows.map(r=>r.map((v,i)=>R.cols[i][1]==='m'?{n:v/100,m:1}:R.cols[i][1]==='n'?{n:v}:{v})),
@@ -992,7 +1023,7 @@ function drawNav(){
   $('fnav').innerHTML=b('dash','Головна','home',tab==='dash')+b('graf','Графік','cal',tab==='graf')+b('fin','Фінанси','fin',tab==='fin')+b('more','Ще','more',inMore,'mob')+
     NGROUPS.map(([g,l])=>`<p class="ng dsk">${g}</p>`+l.map(([k,t,i])=>b(k,t,i,k===tab,'dsk')).join('')).join('');
   $('moreList').innerHTML=NGROUPS.map(([g,l])=>`<p class="mgrp">${g}</p><div class="mbox">${l.map(([k,t,i,c])=>`<button type="button" class="mit" data-nt="${k}"><span class="ico" style="background:${c}"><svg viewBox="0 0 24 24">${NIC[i]}</svg></span><span>${t}</span><span class="go">›</span></button>`).join('')}</div>`).join('');
-  $('pBrand').textContent=tab==='dash'?'Max Bus · '+kyiv({weekday:'long',day:'numeric',month:'long'}):'Max Bus · фінанси';
+  $('pBrand').textContent=tab==='dash'?'Max Bus · '+kyiv({weekday:'long',day:'numeric',month:'long'}):'Max Bus · '+($('pMonth').value?monName($('pMonth').value).toLowerCase():perText());
   $('pTitle').textContent=tab==='dash'?greet():TNAME[tab]||'Фінанси'}
 document.addEventListener('click',e=>{const n=e.target.closest('[data-nt]');if(!n)return;tab=n.dataset.nt;history.replaceState(null,'','#'+tab);render();scrollTo(0,0);if(wideNav.matches&&document.activeElement)document.activeElement.blur()});
 wideNav.addEventListener('change',()=>{if(tab==='more'&&wideNav.matches){tab='dash';render()}});
@@ -1001,9 +1032,10 @@ function render(){
   if(tab==='more'&&wideNav.matches)tab='dash';
   [...$('tabs').children].forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
   ['dash','tbl','mgr','cash','acc','rep','mon','log','set','more','graf','fin','bus','drv','acl'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==tab));
-  $('periodBar').classList.toggle('hide',tab==='log'||tab==='set'||tab==='mon'||tab==='more'||tab==='graf'||tab==='bus'||tab==='acl');
+  $('periodBar').classList.toggle('hide',tab==='dash'||tab==='log'||tab==='set'||tab==='mon'||tab==='more'||tab==='graf'||tab==='bus'||tab==='acl');
   if(tab==='graf'&&!$('grafFr').src)$('grafFr').src='index.html?embed';
   document.body.classList.toggle('grafOn',tab==='graf');if(tab==='graf')requestAnimationFrame(()=>document.body.style.setProperty('--hb',document.querySelector('header.app').getBoundingClientRect().bottom+'px'));
+  document.body.classList.toggle('sub',NGROUPS.some(([,l])=>l.some(x=>x[0]===tab)));$('pCus').classList.toggle('on',!$('pMonth').value);
   drawNav();
   if(!me||!myRole)return;
   if(tab==='dash')renderDash();if(tab==='fin')renderFin();if(tab==='bus')renderBus();if(tab==='drv')renderDrv();if(tab==='acl')renderAcl();if(tab==='tbl')renderTbl();if(tab==='mgr')renderMgr();if(tab==='acc')renderAcc();if(tab==='cash')renderCash();if(tab==='rep')renderRep();if(tab==='mon')renderMon();if(tab==='log')renderLog();if(tab==='set')renderSet();

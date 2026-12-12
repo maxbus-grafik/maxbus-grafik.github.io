@@ -226,6 +226,11 @@ body.sub .hback{display:block;position:absolute;left:0;top:50%;transform:transla
 .acts:has(>button:only-child){grid-template-columns:minmax(0,220px)}
 @media(max-width:899px){table .lnk{font-size:17px!important;font-weight:600!important;color:var(--ink)!important}}
 .acts button.pri{background:var(--hi);color:var(--hiInk)}
+#mainTbl .lnk{color:var(--ink)!important;font-weight:600!important;text-decoration:none!important;background:none;border:0;padding:0;min-height:0;text-align:left}
+#mainTbl td .small{white-space:nowrap;font-size:12px!important}
+#mainTbl tbody tr{transition:background .2s}#mainTbl tbody tr:hover{background:var(--soft)}
+#mainTbl tfoot td{font-weight:700}
+@media(min-width:900px){#mainTbl td,#mainTbl th{padding:12px 6px!important;font-size:14px!important}#mainTbl th{white-space:normal!important;vertical-align:bottom;line-height:1.2}#mainTbl td:first-child,#mainTbl th:first-child{padding-left:16px!important}#mainTbl td:last-child,#mainTbl th:last-child{padding-right:16px!important}}
 .rit{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:50px;padding:6px 16px;border:0;border-radius:0;background:none;color:var(--ink);font:inherit;font-size:16px;font-weight:400;text-align:left;cursor:pointer;position:relative}
 .rit+.rit::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--line)}
 .rit[aria-checked=true]{color:var(--a);font-weight:500}.rit[aria-checked=true]::after{content:"✓";font-weight:700}
@@ -703,12 +708,13 @@ function renderTbl(){
   const sm=summary(pFrom,pTo),names=Object.keys(sm).sort((a,b)=>a.localeCompare(b,'uk'));
   {const rs=Object.values(sm),ow=rs.reduce((x,r)=>x+Math.max(0,r.close),0),th=rs.reduce((x,r)=>x+Math.max(0,-r.close),0);$('tblBig').textContent=money(ow);
    $('tblNote').textContent=`компанія винна водіям станом на ${fmtD(pTo<today()?pTo:today())}`+(th?`. Водії винні компанії ${money(th)}`:'')+'.'}
+  const mN=k=>money(k).replace(/\s?₴$/,'').replace(/^-/,'−');
   const cols=[['trips','Рейси',1],['open','На початок'],['accr','Нараховано'],['bonus','Премії'],['adv','Аванси'],['fine','Штрафи'],['pay','Виплати'],['adj','Коригування'],['ret','Повернення коштів'],['close','Залишок'],['cash','Кошти на руках']];
-  const cell=(k,v,isN)=>isN?`<td>${v}</td>`:(k==='close'?`<td class="${cls(v)}"><b style="font-weight:500">${money(v)}</b><div class="small">${v>0?'компанія винна':v<0?'водій винен':'закрито'}</div></td>`:k==='open'||k==='adj'?`<td class="${v?cls(v):''}">${money(v)}</td>`:k==='cash'?`<td class="${v>0?'pos':''}">${money(v)}</td>`:`<td>${money(v)}</td>`);
+  const cell=(k,v,isN)=>isN?`<td>${v}</td>`:(k==='close'?`<td class="${cls(v)}"><b style="font-weight:600">${mN(v)}</b><div class="small">${v>0?'компанія винна':v<0?'водій винен':'закрито'}</div></td>`:k==='open'||k==='adj'?`<td class="${v?cls(v):''}">${mN(v)}</td>`:k==='cash'?`<td class="${v>0?'pos':''}">${mN(v)}</td>`:`<td>${mN(v)}</td>`);
   const tot={};cols.forEach(([k])=>tot[k]=names.reduce((a,n)=>a+sm[n][k],0));
   $('mainTbl').innerHTML=`<thead><tr><th>ПІБ</th>${cols.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>`+
     (names.map(n=>`<tr><td><button class="lnk" data-d="${esc(n)}">${esc(n)}</button></td>${cols.map(([k,,isN])=>cell(k,sm[n][k],isN)).join('')}</tr>`).join('')||`<tr><td colspan="${cols.length+1}" class="l small">Водіїв ще немає. Вони беруться зі списку водіїв у графіку.</td></tr>`)+
-    `</tbody><tfoot><tr><td>Разом</td>${cols.map(([k,,isN])=>`<td>${isN?tot[k]:money(tot[k])}</td>`).join('')}</tr></tfoot>`}
+    `</tbody><tfoot><tr><td>Разом</td>${cols.map(([k,,isN])=>`<td>${isN?tot[k]:mN(tot[k])}</td>`).join('')}</tr></tfoot>`}
 $('mainTbl').onclick=e=>{const b=e.target.closest('[data-d]');if(b)openDriver(b.dataset.d)};
 
 /* ---- менеджери ---- */

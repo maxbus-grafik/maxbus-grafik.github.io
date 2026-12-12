@@ -191,6 +191,18 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 .fattn{background:color-mix(in srgb,var(--hi) 12%,var(--card))!important}
 .fico{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none;color:#fff}.fico svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
 .ftag{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--mute);white-space:nowrap}.ftag.o{background:color-mix(in srgb,var(--hi) 18%,transparent);color:var(--hiTxt)}
+#t-set .sform{display:grid;gap:10px;align-content:start}#t-set .sform h2{margin:0 4px}#t-set .cols{gap:28px 20px}
+.sbox{background:var(--card);border-radius:16px;box-shadow:var(--sh);overflow:hidden}
+.srow,#mRates label{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:6px 16px;font-size:16px;color:var(--ink);position:relative;margin:0}
+.srow+.srow::before,#mRates label+label::before,.sbox .ti+.ti::before,.sbox .srow+.tlist .ti:first-child::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--line)}
+.srow input:not([type=checkbox]),#mRates input{width:140px;flex:none;text-align:right}
+.srow button{min-height:36px;padding:0 14px}
+#mRates>.small{display:block;padding:14px 16px}
+.sbox .tlist{gap:0}.sbox .ti{border:0!important;border-radius:0!important;padding:10px 16px;position:relative;background:none}
+.sbox .tlist:empty{display:none}.sbox>.tlist>.small{display:block;padding:14px 16px}
+input.sw{appearance:none;-webkit-appearance:none;width:51px!important;height:31px!important;min-height:31px!important;border-radius:999px!important;background:var(--soft)!important;position:relative;cursor:pointer;flex:none;margin:0;transition:background .25s}
+input.sw::before{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgb(0 0 0/.25);transition:transform .25s}
+input.sw:checked{background:#34c759!important}input.sw:checked::before{transform:translateX(20px)}
 .fempty{padding:14px 16px;color:var(--mute);font-size:14px}
 @media print{#fnav{display:none!important}body{padding:0!important}}
 @media (prefers-reduced-motion:reduce){#fnav,#fnav *{transition:none!important}}
@@ -359,24 +371,30 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 <!-- Налаштування -->
 <section class="band hide" id="t-set">
   <div class="cols">
-    <form class="card form" id="rateForm">
-      <h2 style="margin:0">Ставки за рейс, ₴</h2>
-      <div class="row2"><label>Автобус 16 місць<input id="r16" inputmode="decimal"></label><label>Автобус 40 місць<input id="r40" inputmode="decimal"></label></div>
-      <div class="row2"><label>Автобус 48 місць<input id="r48" inputmode="decimal"></label><label>Автобус не вказано<input id="r0" inputmode="decimal"></label></div>
-      <label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px"><input type="checkbox" id="rBack"> Рахувати «повернення» окремим рейсом</label>
+    <form class="sform" id="rateForm">
+      <h2>Ставки за рейс, ₴</h2>
+      <div class="sbox">
+        <label class="srow">Автобус 16 місць<input id="r16" inputmode="decimal" placeholder="0,00"></label>
+        <label class="srow">Автобус 40 місць<input id="r40" inputmode="decimal" placeholder="0,00"></label>
+        <label class="srow">Автобус 48 місць<input id="r48" inputmode="decimal" placeholder="0,00"></label>
+        <label class="srow">Автобус не вказано<input id="r0" inputmode="decimal" placeholder="0,00"></label>
+        <label class="srow">Рахувати «повернення» окремим рейсом<input type="checkbox" id="rBack" class="sw"></label>
+      </div>
       <span class="small">Якщо вимкнено, оплачується лише виїзд, а повернення — ні (вважається частиною того самого рейсу).</span>
       <button class="pri" type="submit">Зберегти ставки</button>
     </form>
-    <form class="card form" id="mRateForm">
-      <h2 style="margin:0">Денна ставка менеджерів, ₴</h2>
-      <div id="mRates" style="display:grid;gap:10px"></div>
+    <form class="sform" id="mRateForm">
+      <h2>Денна ставка менеджерів, ₴</h2>
+      <div class="sbox" id="mRates"></div>
       <span class="small">Нараховується за кожну робочу зміну з графіка менеджерів. Вихідні й відпустки не оплачуються.</span>
       <button class="pri" type="submit">Зберегти ставки менеджерів</button>
     </form>
-    <div class="card" style="display:grid;gap:12px">
-      <h2 style="margin:0">Доступ до фінансів</h2>
-      <div class="bar"><span>Ви: <b id="meMail" style="font-weight:500"></b> · <span id="meRole"></span></span><button id="signOut">Вийти</button></div>
-      <div class="tlist" id="admList"></div>
+    <div class="sform">
+      <h2>Доступ до фінансів</h2>
+      <div class="sbox">
+        <div class="srow"><span>Ви: <b id="meMail" style="font-weight:500"></b> · <span id="meRole"></span></span><button type="button" id="signOut">Вийти</button></div>
+        <div class="tlist" id="admList"></div>
+      </div>
       <form class="form dirOnly" id="admAdd">
         <div class="row2"><label>Email<input id="admMail" type="email" maxlength="80" placeholder="email@gmail.com"></label>
         <label>Роль<select id="admRole"><option value="accountant">Бухгалтер</option><option value="director">Директор</option></select></label></div>
@@ -384,10 +402,10 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
       </form>
       <span class="small">Директор і бухгалтер вносять усі операції. Додавати людей до фінансів може лише директор. Менеджери з графіка та водії фінансів не бачать.</span>
     </div>
-    <div class="card" style="display:grid;gap:12px">
-      <h2 style="margin:0">Доступ водіїв і менеджерів: «Мої гроші»</h2>
-      <span class="small" style="font-size:14px">Водій чи менеджер входить через Google на сторінці <a id="moiLink" href="zarplata.html" style="color:var(--hiTxt)">zarplata.html</a> і бачить лише свої нарахування, аванси, штрафи, кошти на рейс і борг. Нічого змінити не може.</span>
-      <div class="tlist" id="lnkList"></div>
+    <div class="sform">
+      <h2>Доступ водіїв і менеджерів: «Мої гроші»</h2>
+      <span class="small">Водій чи менеджер входить через Google на сторінці <a id="moiLink" href="zarplata.html" style="color:var(--hiTxt)">zarplata.html</a> і бачить лише свої нарахування, аванси, штрафи, кошти на рейс і борг. Нічого змінити не може.</span>
+      <div class="sbox"><div class="tlist" id="lnkList"></div></div>
       <form class="form" id="lnkAdd">
         <div class="row2"><label>Водій або менеджер<select id="lnkDrv"></select></label><label>Його Google-email<input id="lnkMail" type="email" maxlength="80" placeholder="email@gmail.com"></label></div>
         <button class="pri" type="submit">Привʼязати</button>

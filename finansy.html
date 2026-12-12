@@ -137,6 +137,17 @@ table.cards td:empty{display:none}
   @page{size:A4 landscape;margin:12mm}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Налаштування, Місяці, Кошти на рейс: як у макеті */
+html.v2 #t-set .sbox .ti{border-radius:0!important;box-shadow:none!important;background:none!important}
+#t-set .sform h2{font-size:19px}
+#t-set .srow input:not([type=checkbox]),#t-set #mRates input{width:120px;min-height:38px;padding:6px 12px}
+#t-set .srow,#t-set #mRates label{min-height:50px;font-size:15px}
+@media(min-width:900px){#t-set .cols{grid-template-columns:repeat(2,minmax(0,1fr));max-width:1100px}#t-set .cols>.sform:last-child{grid-column:1/-1}}
+.mst{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;background:color-mix(in srgb,var(--hi) 18%,transparent);color:var(--hiTxt)}
+.mst.ok{background:color-mix(in srgb,#34c759 18%,transparent);color:#34c759}
+@media(min-width:900px){#monTbl th,#monTbl td{padding:10px 3px;font-size:12px}#monTbl td:last-child{padding-left:6px}#monTbl td.l>div.small{white-space:normal;overflow-wrap:anywhere;max-width:96px;font-size:11px}#monTbl td.l.small{white-space:normal;min-width:100px;font-size:11.5px}#monTbl button{min-height:32px;padding:0 10px;font-size:13px}#monTbl td:first-child{white-space:normal;min-width:70px}#monTbl th{white-space:normal;vertical-align:bottom}#monTbl td:first-child{font-weight:600}}
+#cashTbl .lnk,#cashTbl a{color:var(--ink)!important;font-weight:600;text-decoration:none}
 </style>
 <link rel="stylesheet" href="apple.css">
 <style>
@@ -960,7 +971,7 @@ function renderMon(){
   const dir=myRole==='director';
   $('monTbl').innerHTML=`<thead><tr><th>Місяць</th><th class="l">Стан</th><th>Нараховано</th><th>Премії</th><th>Аванси</th><th>Виплати</th><th>Штрафи</th><th>Компанія винна</th><th>Водії винні</th><th>Кошти на руках</th><th>Менеджерам нараховано</th><th>Компанія винна менеджерам</th><th class="l">Перевірка</th><th></th></tr></thead><tbody>`+
     [...ms].sort().reverse().map(m=>{const c=closed[m],T_=c&&c.totals?c.totals:monthTotals(m),w=c?[]:monthChecks(m);
-      return`<tr><td>${monName(m)}</td><td class="l">${c?`<b style="font-weight:500">закрито</b><div class="small">${esc(c.by)}<br>${fmtT(c.at)}</div>`:'відкрито'}</td>${['accr','bonus','adv','pay','fine','owe','dowe','cash','macc','mowe'].map(k=>`<td>${money(T_[k]||0)}</td>`).join('')}<td class="l small">${c?'підсумки зафіксовано при закритті':w.length?`<span class="miss">${w.map(esc).join('<br>')}</span>`:'все гаразд'}</td><td>${dir?(c?`<button data-open="${m}">Відкрити знову</button>`:`<button class="pri" data-close="${m}">Закрити</button>`):''}</td></tr>`}).join('')+'</tbody>'}
+      return`<tr><td>${monName(m)}</td><td class="l">${c?`<span class="mst ok">закрито</span><div class="small">${esc(c.by)}<br>${fmtT(c.at)}</div>`:'<span class="mst">відкрито</span>'}</td>${['accr','bonus','adv','pay','fine','owe','dowe','cash','macc','mowe'].map(k=>`<td>${money(T_[k]||0).replace(/\s?₴$/,'').replace(/^-/,'−')}</td>`).join('')}<td class="l small">${c?'підсумки зафіксовано при закритті':w.length?`<span class="miss">${w.map(esc).join('<br>')}</span>`:'все гаразд'}</td><td>${dir?(c?`<button data-open="${m}">Відкрити знову</button>`:`<button class="pri" data-close="${m}">Закрити</button>`):''}</td></tr>`}).join('')+'</tbody>'}
 $('monTbl').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.close){const m=b.dataset.close,w=monthChecks(m);
     if(!confirm(`Закрити ${monName(m)}?`+(w.length?`\n\nЗауваження:\n• ${w.join('\n• ')}\n\nВсе одно закрити?`:'\n\nПісля закриття операції цього місяця не можна змінити.')))return;

@@ -189,6 +189,8 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 .fr .n{background:var(--hi);color:#fff;border-radius:999px;min-width:24px;height:24px;display:inline-grid;place-items:center;font-size:13px;font-weight:700;margin-right:10px}
 .fr .dot{width:12px;height:12px;border-radius:50%;display:inline-block;margin-right:10px;flex:none}
 .fattn{background:color-mix(in srgb,var(--hi) 12%,var(--card))!important}
+.fico{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none;color:#fff}.fico svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
+.ftag{font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--mute);white-space:nowrap}.ftag.o{background:color-mix(in srgb,var(--hi) 18%,transparent);color:var(--hiTxt)}
 .fempty{padding:14px 16px;color:var(--mute);font-size:14px}
 @media print{#fnav{display:none!important}body{padding:0!important}}
 @media (prefers-reduced-motion:reduce){#fnav,#fnav *{transition:none!important}}
@@ -265,6 +267,16 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
     <div><h2>Залишки по людях</h2><div class="card flist" id="finBal"></div></div>
     <div><h2>Останні операції</h2><div class="card flist" id="finOps"></div></div>
   </div>
+</section>
+
+<!-- Компанія: автобуси, водії, доступ і ролі -->
+<section class="band hide" id="t-bus"><div class="card flist" id="busL"></div><p class="small">Список автобусів редагується на сторінці графіка. «В рейсі» — останній рейс цього автобуса з графіка був виїздом без повернення.</p></section>
+<section class="band hide" id="t-drv"><div class="card flist" id="drvL"></div><p class="small">Рейси за вибраний період. Натисніть на водія, щоб відкрити його картку.</p></section>
+<section class="band hide" id="t-acl">
+  <h2>Фінанси</h2><div class="card flist" id="aclF"></div>
+  <h2 style="margin-top:22px">«Мої гроші» (водії й менеджери)</h2><div class="card flist" id="aclL"></div>
+  <h2 style="margin-top:22px">Графік</h2><div class="card flist" id="aclG"></div>
+  <p class="small" style="margin-top:12px">Додати чи прибрати людину: фінанси і «Мої гроші» — у «Налаштуваннях», графік — на сторінці графіка (кнопка доступу).</p>
 </section>
 
 <!-- Взаєморозрахунки -->
@@ -512,7 +524,7 @@ function eff(o){
 /* ---- стан ---- */
 let links={},closed={},me=null,myRole=null,ops={},trips={},drivers=[],settings={},admins={},logs={},tab='dash';
 /* Вкладку можна вибрати адресою: finansy.html#acc (так її відкриває сторінка директора). */
-const TABS=['dash','tbl','mgr','cash','acc','rep','mon','log','set','more','graf','fin'],hashTab=()=>{const h=location.hash.slice(1);return TABS.includes(h)?h:null};
+const TABS=['dash','tbl','mgr','cash','acc','rep','mon','log','set','more','graf','fin','bus','drv','acl'],hashTab=()=>{const h=location.hash.slice(1);return TABS.includes(h)?h:null};
 if(hashTab())tab=hashTab();
 addEventListener('hashchange',()=>{const t=hashTab();if(t&&t!==tab){tab=t;render();scrollTo(0,0)}});
 let pFrom,pTo,curDrv=null;
@@ -579,6 +591,26 @@ function renderFin(){const [big,k]=finMoney(),cur=finTotals(pFrom,pTo);$('finBig
   const last=opList().filter(([,o])=>!o.void&&o.date>=pFrom&&o.date<=pTo).slice(-8).reverse();
   $('finOps').innerHTML=last.map(([,o])=>{const e=eff(o),v=e.sal||e.cash;return `<button type="button" class="fr" data-d="${esc(o.driver)}"><span class="top"><span>${esc(disp(o.driver))}<br><span class="s">${fmtD(o.date).slice(0,5)} · ${esc(opName(o))}</span></span><b class="${cls(v)}">${v<0?'−'+money(-v):money(v)}</b></span></button>`}).join('')||'<div class="fempty">За цей період операцій немає.</div>'}
 $('t-fin').onclick=e=>{const b=e.target.closest('[data-d]');if(b)openDriver(b.dataset.d)};
+
+/* ---- компанія: автобуси, водії, доступ ---- */
+let buses={},gEditors=null,gViewers=null;
+const FLEET0=[['CA 4102 KT','Volvo'],['CA 5643 KH','Setra'],['CA 4002 KO','Mercedes Tourismo'],['CA 4302 KT','Mercedes-Sprinter'],['CA 4930 KB','Mercedes-Sprinter'],['CA 7842 CB','Mercedes-Sprinter']];
+const tag=(t,c)=>`<span class="ftag ${c||''}">${t}</span>`;
+function renderBus(){
+  let l=Object.values(buses).filter(b=>b&&b.plate).map(b=>[b.plate,b.model||'']);if(!l.length)l=FLEET0;
+  const td=today(),tl=Object.values(trips).filter(t=>t&&t.date&&t.date<=td&&t.plate);
+  $('busL').innerHTML=l.sort((a,b)=>a[0].localeCompare(b[0])).map(([pl,md])=>{const my=tl.filter(t=>t.plate===pl).sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||'')),last=my[my.length-1],seats=(my.find(t=>t.bus)||{}).bus,on=last&&last.dir!=='back';
+    return `<div class="fr"><span class="top"><span style="display:flex;align-items:center;gap:12px"><span class="fico" style="background:${BUSC[seats]||'#8e8e93'}"><svg viewBox="0 0 24 24">${NIC.bus}</svg></span><span>${seats?esc(seats)+' місць · ':''}${esc(pl)}${md?' <span class="s">· '+esc(md)+'</span>':''}<br><span class="s">${on?esc(last.route||'у рейсі')+' · '+esc((last.drivers||[]).map(d=>String(d).split(' ')[0]).join(', ')):'у парку'}</span></span></span>${on?tag('в рейсі','o'):tag('вільний')}</span></div>`}).join('')}
+function renderDrv(){
+  const sm=summary(pFrom,pTo);
+  $('drvL').innerHTML=allDrivers().map(n=>{const r=sm[n]||{trips:0,close:0};return `<button type="button" class="fr" data-d="${esc(n)}"><span class="top"><span style="display:flex;align-items:center;gap:12px"><span class="fico" style="background:#26a69a"><svg viewBox="0 0 24 24">${NIC.wheel}</svg></span><span>${esc(n)}<br><span class="s">${r.trips} ${r.trips%10===1&&r.trips%100!==11?'рейс':[2,3,4].includes(r.trips%10)&&![12,13,14].includes(r.trips%100)?'рейси':'рейсів'} за період</span></span></span><b class="${cls(r.close)}">${r.close<0?'винен '+money(-r.close):money(r.close)}</b></span></button>`}).join('')||'<div class="fempty">Водіїв ще немає.</div>'}
+function renderAcl(){
+  const row=(e,role,c)=>`<div class="fr"><span class="top"><span style="display:flex;align-items:center;gap:12px"><span class="fico" style="background:${c}"><svg viewBox="0 0 24 24">${NIC.ppl}</svg></span><span style="overflow-wrap:anywhere">${esc(e)}</span></span>${tag(role)}</span></div>`;
+  $('aclF').innerHTML=Object.values(admins).sort((a,b)=>String(a.email).localeCompare(String(b.email))).map(a=>row(a.email,ROLE[a.role]||a.role,a.role==='director'?'#ff9500':'#5856d6')).join('')||'<div class="fempty">Нікого.</div>';
+  $('aclL').innerHTML=Object.entries(links).sort((a,b)=>String(a[1]).localeCompare(String(b[1]),'uk')).map(([k,n])=>row(disp(n)+' · '+k.replace(/,/g,'.'),isM(n)?'Менеджер':'Водій',isM(n)?'#007aff':'#26a69a')).join('')||'<div class="fempty">Ще ніхто не привʼязаний.</div>';
+  $('aclG').innerHTML=gEditors===null?'<div class="fempty">Список доступу до графіка бачать лише ті, хто може його редагувати.</div>':
+    [...Object.values(gEditors).map(e=>row(e,'Редагує','#ff9500')),...Object.entries(gViewers||{}).filter(([k])=>!gEditors[k]).map(([,e])=>row(e,'Перегляд','#8e8e93'))].join('')||'<div class="fempty">Нікого.</div>'}
+$('t-drv').onclick=e=>{const b=e.target.closest('[data-d]');if(b)openDriver(b.dataset.d)};
 
 /* ---- головна: що потребує уваги, що сьогодні, гроші, швидкі дії ---- */
 const BUSC={16:'#26a69a',40:'#7986cb',48:'#e07a45'};
@@ -921,14 +953,14 @@ let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(labelTab
 $('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;render()};
 /* ---- навігація: бокова панель (ноутбук) і нижнє меню (телефон) ---- */
 const NIC={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
- swap:'<path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>',fin:'<rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.5" r="3"/>',more:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+ bus:'<rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M8 18v3M16 18v3"/><circle cx="8" cy="14.5" r="1"/><circle cx="16" cy="14.5" r="1"/>',wheel:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 14.5V21M9.6 11.2L3.5 9M14.4 11.2l6.1-2.2"/>',key:'<circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L20 3M16 7l3 3M18 5l2 2"/>',swap:'<path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>',fin:'<rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.5" r="3"/>',more:'<path d="M4 7h16M4 12h16M4 17h16"/>',
  ppl:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 0 1 0 8M22 21c0-3-1.5-5-4-6"/>',
  fuel:'<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M14 10h3a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/>',sum:'<path d="M4 12l5 5L20 6"/>',
  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'};
 const NGROUPS=[['Гроші',[['tbl','Взаєморозрахунки','swap','#ff9500'],['mgr','Менеджери','ppl','#5856d6'],['cash','Кошти на рейс','fuel','#34c759'],['acc','Нарахування за рейси','sum','#007aff']]],
  ['Звітність',[['rep','Звіти','chart','#ff2d55'],['mon','Місяці','lock','#8e8e93'],['log','Журнал змін','clock','#5ac8fa']]],
- ['Компанія',[['set','Налаштування','gear','#8e8e93']]]];
+ ['Компанія',[['bus','Автобуси','bus','#e07a45'],['drv','Водії','wheel','#26a69a'],['acl','Доступ і ролі','key','#ffcc00'],['set','Налаштування','gear','#8e8e93']]]];
 const TNAME={dash:'Головна',fin:'Фінанси',more:'Ще',graf:'Графік'};NGROUPS.forEach(([,l])=>l.forEach(([k,t])=>TNAME[k]=t));
 const wideNav=matchMedia('(min-width:900px)');
 const kyiv=o=>new Intl.DateTimeFormat('uk-UA',Object.assign({timeZone:'Europe/Kyiv'},o)).format(new Date());
@@ -947,12 +979,12 @@ setInterval(()=>{if(tab==='dash')drawNav()},60000);
 function render(){
   if(tab==='more'&&wideNav.matches)tab='dash';
   [...$('tabs').children].forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
-  ['dash','tbl','mgr','cash','acc','rep','mon','log','set','more','graf','fin'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==tab));
-  $('periodBar').classList.toggle('hide',tab==='log'||tab==='set'||tab==='mon'||tab==='more'||tab==='graf');
+  ['dash','tbl','mgr','cash','acc','rep','mon','log','set','more','graf','fin','bus','drv','acl'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==tab));
+  $('periodBar').classList.toggle('hide',tab==='log'||tab==='set'||tab==='mon'||tab==='more'||tab==='graf'||tab==='bus'||tab==='acl');
   if(tab==='graf'&&!$('grafFr').src)$('grafFr').src='index.html?embed';
   drawNav();
   if(!me||!myRole)return;
-  if(tab==='dash')renderDash();if(tab==='fin')renderFin();if(tab==='tbl')renderTbl();if(tab==='mgr')renderMgr();if(tab==='acc')renderAcc();if(tab==='cash')renderCash();if(tab==='rep')renderRep();if(tab==='mon')renderMon();if(tab==='log')renderLog();if(tab==='set')renderSet();
+  if(tab==='dash')renderDash();if(tab==='fin')renderFin();if(tab==='bus')renderBus();if(tab==='drv')renderDrv();if(tab==='acl')renderAcl();if(tab==='tbl')renderTbl();if(tab==='mgr')renderMgr();if(tab==='acc')renderAcc();if(tab==='cash')renderCash();if(tab==='rep')renderRep();if(tab==='mon')renderMon();if(tab==='log')renderLog();if(tab==='set')renderSet();
   if(curDrv&&$('drvDlg').open)drawDriver();
   labelTables()}
 
@@ -966,6 +998,9 @@ $('gFirst').onclick=async()=>{if(!me)return;
   catch(e){$('gFirstMsg').textContent='Не вийшло: фінанси вже налаштовано, або цей email не має прав редагування графіка. Попросіть доступ у директора.'}};
 let started=false;
 function start(){if(started)return;started=true;
+  Store.on('maxbus/buses',v=>{buses=v||{};render()},()=>{});
+  Store.on('maxbus/editors',v=>{gEditors=v||{};render()},()=>{gEditors=null});
+  Store.on('maxbus/viewers',v=>{gViewers=v||{};render()},()=>{});
   Store.on('finance/ops',v=>{ops=v||{};render()});
   Store.on('finance/settings',v=>{settings=v||{};render()});
   Store.on('finance/admins',v=>{admins=v||{};const a=me&&admins[ekey(me.email)];myRole=a?a.role:myRole;render()});

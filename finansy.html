@@ -174,8 +174,11 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
  #fnav:hover .ng::after,#fnav:focus-within .ng::after{opacity:0}
  .app{margin:16px 16px 0;border-radius:24px!important}
 }
-#grafFr{display:block;width:100%;height:calc(100svh - 250px - env(safe-area-inset-bottom,0px));min-height:420px;border:0;border-radius:20px;background:var(--bg)}
-@media(min-width:900px){#grafFr{height:calc(100svh - 140px)}}
+/* Графік на весь екран під шапкою: одна прокрутка, як на звичайній сторінці */
+#grafFr{display:block;width:100%;height:100%;border:0;background:var(--bg)}
+body.grafOn{overflow:hidden}
+body.grafOn #t-graf{position:fixed;top:calc(var(--hb,90px) + 4px);left:0;right:0;bottom:0;padding:0!important;max-width:none;z-index:1}
+@media(min-width:900px){body.grafOn #t-graf{left:104px;right:16px;bottom:16px}body.grafOn #grafFr{border-radius:20px}}
 .fbig{background:var(--hi)!important;color:#fff;padding:16px 20px;margin-bottom:12px}.fbig .v{font-size:clamp(30px,6vw,40px)}.fbig .l{color:rgb(255 255 255/.9)!important;font-weight:600}
 .fk{grid-template-columns:repeat(2,minmax(0,1fr))}.fk .v{font-size:20px}@media(min-width:900px){.fk{grid-template-columns:repeat(4,minmax(0,1fr))}.fk .v{font-size:24px}}.fk .d{font-size:13px;font-weight:600}.fk .d.up{color:var(--bad)}.fk .d.dn{color:var(--good,#34c759)}
 .fcols{display:grid;gap:16px;margin-top:20px}@media(min-width:900px){.fcols{grid-template-columns:1fr 1fr}}
@@ -966,7 +969,7 @@ $('signOut').onclick=()=>Store.signOut();
 function labelTables(){document.querySelectorAll('.tw table').forEach(t=>{const hs=[...t.querySelectorAll('thead th')].map(h=>h.textContent.trim());
   t.querySelectorAll('tbody tr,tfoot tr').forEach(r=>[...r.children].forEach((c,i)=>{if(c.colSpan>1){c.dataset.l='';return}c.dataset.l=hs[i]||''}));
   t.classList.remove('cards');const w=t.parentElement;if(w.offsetParent&&w.scrollWidth>w.clientWidth+2)t.classList.add('cards')})}
-let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(labelTables,150)});
+let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{labelTables();if(tab==='graf')document.body.style.setProperty('--hb',document.querySelector('header.app').getBoundingClientRect().bottom+'px')},150)});
 /* ---- вкладки ---- */
 $('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;render()};
 /* ---- навігація: бокова панель (ноутбук) і нижнє меню (телефон) ---- */
@@ -1000,6 +1003,7 @@ function render(){
   ['dash','tbl','mgr','cash','acc','rep','mon','log','set','more','graf','fin','bus','drv','acl'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==tab));
   $('periodBar').classList.toggle('hide',tab==='log'||tab==='set'||tab==='mon'||tab==='more'||tab==='graf'||tab==='bus'||tab==='acl');
   if(tab==='graf'&&!$('grafFr').src)$('grafFr').src='index.html?embed';
+  document.body.classList.toggle('grafOn',tab==='graf');if(tab==='graf')requestAnimationFrame(()=>document.body.style.setProperty('--hb',document.querySelector('header.app').getBoundingClientRect().bottom+'px'));
   drawNav();
   if(!me||!myRole)return;
   if(tab==='dash')renderDash();if(tab==='fin')renderFin();if(tab==='bus')renderBus();if(tab==='drv')renderDrv();if(tab==='acl')renderAcl();if(tab==='tbl')renderTbl();if(tab==='mgr')renderMgr();if(tab==='acc')renderAcc();if(tab==='cash')renderCash();if(tab==='rep')renderRep();if(tab==='mon')renderMon();if(tab==='log')renderLog();if(tab==='set')renderSet();

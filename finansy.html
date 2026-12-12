@@ -138,14 +138,45 @@ table.cards td:empty{display:none}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script>/* Вбудовано у сторінку директора (dyrektor.html): ховаємо власну шапку, решта та сама. */
-if(/[?&]embed\b/.test(location.search))document.documentElement.classList.add('emb');</script>
-<style>
-html.emb body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
-@media(min-width:900px){html.emb body{padding-bottom:24px}}
-html.emb header.app{display:none}
-</style>
 <link rel="stylesheet" href="apple.css">
+<style>
+/* Навігація фінансів: на ноуті вузька бокова панель, що висувається при наведенні; на телефоні скляне нижнє меню. */
+#tabs{display:none!important}
+#fnav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(92vw,440px);display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:6px;border-radius:32px;background:light-dark(rgb(255 255 255/.55),rgb(40 40 42/.55));-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:.5px solid light-dark(rgb(255 255 255/.8),rgb(255 255 255/.14));box-shadow:0 10px 30px rgb(0 0 0/.16),inset 0 1px 0 light-dark(rgb(255 255 255/.9),rgb(255 255 255/.16));z-index:20}
+#fnav .nb{display:block;border:0;background:none;color:var(--ink);font:inherit;font-size:11px;font-weight:500;padding:6px 0;min-height:52px;border-radius:26px;cursor:pointer;text-align:center;text-decoration:none;filter:none;transition:background .3s,color .3s}
+#fnav .nb:active{transform:scale(.96)}
+#fnav svg{display:block;margin:0 auto 2px;width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
+#fnav .nb[aria-current=page]{color:var(--hiTxt);font-weight:700;background:light-dark(rgb(255 255 255/.85),rgb(255 255 255/.12));box-shadow:0 2px 8px rgb(0 0 0/.08)}
+#fnav .dsk{display:none}
+body{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+.mgrp{margin:18px 4px 6px;font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.03em}
+.mbox{background:var(--card);border-radius:16px;box-shadow:var(--sh);overflow:hidden;max-width:720px}
+.mit{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 16px;border:0;border-radius:0;background:none;color:inherit;font:inherit;font-size:17px;font-weight:400;text-align:left;cursor:pointer;position:relative}
+.mit+.mit::before{content:"";position:absolute;top:0;left:60px;right:0;border-top:.5px solid var(--line)}
+.mit .ico{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none;color:#fff}
+.mit .ico svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
+.mit .go{margin-left:auto;color:var(--mute);font-size:22px;opacity:.6}
+@media(min-width:900px){
+ body{padding-left:104px;padding-bottom:24px}
+ #fnav{left:16px;top:16px;bottom:16px;transform:none;width:72px;grid-template-columns:1fr;align-content:start;border-radius:28px;padding:14px 8px;gap:4px;overflow:hidden auto;scrollbar-width:none;transition:width .32s cubic-bezier(.32,.72,0,1),box-shadow .32s,background .32s}
+ #fnav:hover,#fnav:focus-within{width:240px;background:light-dark(#fff,#2c2c2e);box-shadow:0 12px 40px rgb(0 0 0/.16)}
+ #fnav::before{content:"Max Bus";font-size:20px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;padding:6px 16px 12px;opacity:0;transition:opacity .2s}
+ #fnav:hover::before,#fnav:focus-within::before{opacity:1}
+ #fnav .nb.mob{display:none!important}
+ #fnav .nb,#fnav .nb.dsk{display:flex;align-items:center;justify-content:flex-start;white-space:nowrap;overflow:hidden;padding:0 16px;gap:20px;font-size:15px;min-height:44px;border-radius:14px;text-align:left;flex:none;transition:color .2s,background .3s}
+ #fnav .nb.dsk{font-size:14px;min-height:40px}
+ #fnav svg{margin:0;width:24px;height:24px;flex:none;color:var(--ink)}
+ #fnav .nb[aria-current=page] svg{color:var(--hiTxt)}
+ #fnav:not(:hover):not(:focus-within) .nb{color:transparent}
+ #fnav .ng{display:block;position:relative;height:22px;line-height:22px;margin:6px 0 2px;padding:0 16px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;overflow:hidden;color:transparent;transition:color .2s}
+ #fnav .ng::after{content:"";position:absolute;left:12px;right:12px;top:50%;height:1px;background:var(--line);transition:opacity .2s}
+ #fnav:hover .ng,#fnav:focus-within .ng{color:var(--mute)}
+ #fnav:hover .ng::after,#fnav:focus-within .ng::after{opacity:0}
+ .app{margin:16px 16px 0;border-radius:24px!important}
+}
+@media print{#fnav{display:none!important}body{padding:0!important}}
+@media (prefers-reduced-motion:reduce){#fnav,#fnav *{transition:none!important}}
+</style>
 </head>
 <body>
 <div class="gate" id="gate">
@@ -170,7 +201,7 @@ html.emb header.app{display:none}
 <header class="app">
   <div class="ab">
     <img class="logo" alt="" src="icon.png">
-    <div class="ttl"><span class="brand">Max Bus · фінанси, зарплати, взаєморозрахунки</span><div class="mt" id="pTitle">Фінанси</div></div>
+    <div class="ttl"><span class="brand" id="pBrand">Max Bus · фінанси, зарплати, взаєморозрахунки</span><div class="mt" id="pTitle">Фінанси</div></div>
   </div>
   <div class="tabs" role="tablist" id="tabs">
     <button role="tab" data-t="dash" aria-selected="true">Панель</button>
@@ -317,6 +348,10 @@ html.emb header.app{display:none}
   </div>
 </section>
 
+<!-- Ще (телефон): усі інші розділи списком -->
+<section class="band hide" id="t-more"><div id="moreList"></div></section>
+<nav id="fnav" aria-label="Розділи"></nav>
+
 <!-- Картка водія -->
 <dialog id="drvDlg" class="wide">
   <div class="dlg">
@@ -439,7 +474,7 @@ function eff(o){
 /* ---- стан ---- */
 let links={},closed={},me=null,myRole=null,ops={},trips={},drivers=[],settings={},admins={},logs={},tab='dash';
 /* Вкладку можна вибрати адресою: finansy.html#acc (так її відкриває сторінка директора). */
-const TABS=['dash','tbl','mgr','cash','acc','rep','mon','log','set'],hashTab=()=>{const h=location.hash.slice(1);return TABS.includes(h)?h:null};
+const TABS=['dash','tbl','mgr','cash','acc','rep','mon','log','set','more'],hashTab=()=>{const h=location.hash.slice(1);return TABS.includes(h)?h:null};
 if(hashTab())tab=hashTab();
 addEventListener('hashchange',()=>{const t=hashTab();if(t&&t!==tab){tab=t;render();scrollTo(0,0)}});
 let pFrom,pTo,curDrv=null;
@@ -809,11 +844,37 @@ function labelTables(){document.querySelectorAll('.tw table').forEach(t=>{const 
 let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(labelTables,150)});
 /* ---- вкладки ---- */
 $('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;render()};
+/* ---- навігація: бокова панель (ноутбук) і нижнє меню (телефон) ---- */
+const NIC={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ fin:'<rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.5" r="3"/>',more:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+ ppl:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 0 1 0 8M22 21c0-3-1.5-5-4-6"/>',
+ fuel:'<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M14 10h3a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/>',sum:'<path d="M4 12l5 5L20 6"/>',
+ chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'};
+const NGROUPS=[['Гроші',[['mgr','Менеджери','ppl','#5856d6'],['cash','Кошти на рейс','fuel','#34c759'],['acc','Нарахування за рейси','sum','#007aff']]],
+ ['Звітність',[['rep','Звіти','chart','#ff2d55'],['mon','Місяці','lock','#8e8e93'],['log','Журнал змін','clock','#5ac8fa']]],
+ ['Компанія',[['set','Налаштування','gear','#8e8e93']]]];
+const TNAME={dash:'Головна',tbl:'Взаєморозрахунки',more:'Ще'};NGROUPS.forEach(([,l])=>l.forEach(([k,t])=>TNAME[k]=t));
+const wideNav=matchMedia('(min-width:900px)');
+const kyiv=o=>new Intl.DateTimeFormat('uk-UA',Object.assign({timeZone:'Europe/Kyiv'},o)).format(new Date());
+const greet=()=>{const h=+kyiv({hour:'numeric',hourCycle:'h23'});return h>=5&&h<12?'Доброго ранку':h>=12&&h<18?'Добрий день':h>=18&&h<23?'Добрий вечір':'Доброї ночі'};
+function drawNav(){
+  const b=(k,t,i,on,c='')=>`<button type="button" class="nb ${c}" data-nt="${k}" title="${t}" aria-label="${t}"${on?' aria-current="page"':''}><svg viewBox="0 0 24 24">${NIC[i]}</svg>${t}</button>`;
+  const inMore=NGROUPS.some(([,l])=>l.some(x=>x[0]===tab))||tab==='more';
+  $('fnav').innerHTML=b('dash','Головна','home',tab==='dash')+`<a class="nb" href="index.html" title="Графік" aria-label="Графік"><svg viewBox="0 0 24 24">${NIC.cal}</svg>Графік</a>`+b('tbl','Фінанси','fin',tab==='tbl')+b('more','Ще','more',inMore,'mob')+
+    NGROUPS.map(([g,l])=>`<p class="ng dsk">${g}</p>`+l.map(([k,t,i])=>b(k,t,i,k===tab,'dsk')).join('')).join('');
+  $('moreList').innerHTML=NGROUPS.map(([g,l])=>`<p class="mgrp">${g}</p><div class="mbox">${l.map(([k,t,i,c])=>`<button type="button" class="mit" data-nt="${k}"><span class="ico" style="background:${c}"><svg viewBox="0 0 24 24">${NIC[i]}</svg></span><span>${t}</span><span class="go">›</span></button>`).join('')}</div>`).join('');
+  $('pBrand').textContent=tab==='dash'?'Max Bus · '+kyiv({weekday:'long',day:'numeric',month:'long'}):'Max Bus · фінанси';
+  $('pTitle').textContent=tab==='dash'?greet():TNAME[tab]||'Фінанси'}
+document.addEventListener('click',e=>{const n=e.target.closest('[data-nt]');if(!n)return;tab=n.dataset.nt;history.replaceState(null,'','#'+tab);render();scrollTo(0,0);if(wideNav.matches&&document.activeElement)document.activeElement.blur()});
+wideNav.addEventListener('change',()=>{if(tab==='more'&&wideNav.matches){tab='dash';render()}});
+setInterval(()=>{if(tab==='dash')drawNav()},60000);
 function render(){
+  if(tab==='more'&&wideNav.matches)tab='dash';
   [...$('tabs').children].forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));
-  ['dash','tbl','mgr','cash','acc','rep','mon','log','set'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==tab));
-  $('periodBar').classList.toggle('hide',tab==='log'||tab==='set'||tab==='mon');
-  $('pTitle').textContent=$('pMonth').value?monName($('pMonth').value):perText();
+  ['dash','tbl','mgr','cash','acc','rep','mon','log','set','more'].forEach(t=>$('t-'+t).classList.toggle('hide',t!==tab));
+  $('periodBar').classList.toggle('hide',tab==='log'||tab==='set'||tab==='mon'||tab==='more');
+  drawNav();
   if(!me||!myRole)return;
   if(tab==='dash')renderDash();if(tab==='tbl')renderTbl();if(tab==='mgr')renderMgr();if(tab==='acc')renderAcc();if(tab==='cash')renderCash();if(tab==='rep')renderRep();if(tab==='mon')renderMon();if(tab==='log')renderLog();if(tab==='set')renderSet();
   if(curDrv&&$('drvDlg').open)drawDriver();

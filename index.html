@@ -137,14 +137,6 @@ dialog::backdrop{background:rgba(10,12,16,.5)}
 .ro .ro-only{display:block!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script>/* Вбудовано у сторінку директора (dyrektor.html): ховаємо власну шапку, решта та сама. */
-if(/[?&]embed\b/.test(location.search))document.documentElement.classList.add('emb');</script>
-<style>
-html.emb body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
-@media(min-width:900px){html.emb body{padding-bottom:24px}}
-html.emb .app .logo,html.emb .app .brand,html.emb #tabG{display:none}
-@media(max-width:899px){html.emb .fab{bottom:calc(100px + env(safe-area-inset-bottom,0px))}}
-</style>
 <link rel="stylesheet" href="apple.css">
 </head>
 <body>

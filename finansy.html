@@ -228,7 +228,7 @@ body.sub .hback{display:block;position:absolute;left:0;top:50%;transform:transla
 .acts button.pri{background:var(--hi);color:var(--hiInk)}
 #mainTbl .lnk{color:var(--ink)!important;font-weight:600!important;text-decoration:none!important;background:none;border:0;padding:0;min-height:0;text-align:left}
 #mainTbl td .small{white-space:nowrap;font-size:12px!important}
-#mainTbl tbody tr{transition:background .2s}#mainTbl tbody tr:hover{background:var(--soft)}
+#mainTbl tbody tr,#mgrTbl tbody tr{cursor:pointer}#mainTbl td,#mgrTbl td{transition:background .2s}#mainTbl td:first-child,#mgrTbl td:first-child{background:var(--card)}#mainTbl tfoot td,#mgrTbl tfoot td{background:var(--soft)!important}#mainTbl tbody tr:hover td,#mgrTbl tbody tr:hover td{background:color-mix(in srgb,var(--ink) 6%,var(--card))}
 #mainTbl tfoot td{font-weight:700}
 @media(min-width:900px){#mainTbl td,#mainTbl th{padding:12px 6px!important;font-size:14px!important}#mainTbl th{white-space:normal!important;vertical-align:bottom;line-height:1.2}#mainTbl td:first-child,#mainTbl th:first-child{padding-left:16px!important}#mainTbl td:last-child,#mainTbl th:last-child{padding-right:16px!important}}
 .rit{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:50px;padding:6px 16px;border:0;border-radius:0;background:none;color:var(--ink);font:inherit;font-size:16px;font-weight:400;text-align:left;cursor:pointer;position:relative}
@@ -326,14 +326,14 @@ body.sub .hback{display:block;position:absolute;left:0;top:50%;transform:transla
 <section class="band hide" id="t-tbl">
   <div class="tbig"><span class="v" id="tblBig"></span><span class="l" id="tblNote"></span></div>
   <div class="acts" style="margin-bottom:6px"><button class="pri" id="addOpBtn">+ Операція</button></div>
-  <h2 style="margin:18px 0 2px">Водії</h2><p class="small" style="margin:0 0 10px">Суми в гривнях. Натисніть на ПІБ, щоб відкрити картку водія з повною історією.</p>
+  <h2 style="margin:18px 0 2px">Водії</h2><p class="small" style="margin:0 0 10px">Суми в гривнях. Натисніть на рядок, щоб відкрити картку водія з повною історією.</p>
   <div class="tw"><table id="mainTbl"></table></div>
   <p class="small">Зарплатний залишок: <span class="pos">плюс</span> — компанія винна водієві, <span class="neg">мінус</span> — водій винен компанії, <span class="zero">0</span> — розрахунки закриті. «Кошти на руках» — окремий облік грошей на рейси (паркування, дороги, мийка), до зарплати не входить.</p>
 </section>
 
 <!-- Менеджери -->
 <section class="band hide" id="t-mgr">
-  <div class="acts" style="margin-bottom:6px"><button class="pri" id="mAddOp">+ Операція</button></div><p class="small" style="margin:0 0 12px">Натисніть на імʼя, щоб відкрити картку менеджера з повною історією. Гроші менеджерів рахуються окремо від водіїв.</span></div>
+  <div class="acts" style="margin-bottom:6px"><button class="pri" id="mAddOp">+ Операція</button></div><p class="small" style="margin:0 0 12px">Натисніть на рядок, щоб відкрити картку менеджера з повною історією. Гроші менеджерів рахуються окремо від водіїв.</span></div>
   <div class="tw"><table id="mgrTbl"></table></div>
   <div class="card" style="display:grid;gap:12px;margin-top:16px">
     <h2 style="margin:0">Нарахування за робочі зміни</h2>
@@ -715,7 +715,7 @@ function renderTbl(){
   $('mainTbl').innerHTML=`<thead><tr><th>ПІБ</th>${cols.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>`+
     (names.map(n=>`<tr><td><button class="lnk" data-d="${esc(n)}">${esc(n)}</button></td>${cols.map(([k,,isN])=>cell(k,sm[n][k],isN)).join('')}</tr>`).join('')||`<tr><td colspan="${cols.length+1}" class="l small">Водіїв ще немає. Вони беруться зі списку водіїв у графіку.</td></tr>`)+
     `</tbody><tfoot><tr><td>Разом</td>${cols.map(([k,,isN])=>`<td>${isN?tot[k]:mN(tot[k])}</td>`).join('')}</tr></tfoot>`}
-$('mainTbl').onclick=e=>{const b=e.target.closest('[data-d]');if(b)openDriver(b.dataset.d)};
+$('mainTbl').onclick=e=>{const r=e.target.closest('tbody tr'),b=e.target.closest('[data-d]')||(r&&r.querySelector('[data-d]'));if(b)openDriver(b.dataset.d)};
 
 /* ---- менеджери ---- */
 function renderMgr(){
@@ -727,7 +727,7 @@ function renderMgr(){
     (ns.map(n=>`<tr><td><button class="lnk" data-d="${esc(n)}">${esc(disp(n))}</button></td>${cols.map(([k,,isN])=>cell(k,sm[n][k],isN)).join('')}</tr>`).join('')||`<tr><td colspan="${cols.length+1}" class="l small">Менеджерів ще немає. Вони беруться з графіка менеджерів.</td></tr>`)+
     `</tbody><tfoot><tr><td>Разом</td>${cols.map(([k,,isN])=>`<td>${isN?tot[k]:money(tot[k])}</td>`).join('')}</tr></tfoot>`;
   renderMacc()}
-$('mgrTbl').onclick=e=>{const b=e.target.closest('[data-d]');if(b)openDriver(b.dataset.d)};
+$('mgrTbl').onclick=e=>{const r=e.target.closest('tbody tr'),b=e.target.closest('[data-d]')||(r&&r.querySelector('[data-d]'));if(b)openDriver(b.dataset.d)};
 $('mAddOp').onclick=()=>openOp(null,'advance',0,'m');
 let maccRows=[];
 function renderMacc(){

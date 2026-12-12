@@ -138,6 +138,13 @@ table.cards td:empty{display:none}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>/* Вбудовано у сторінку директора (dyrektor.html): ховаємо власну шапку, решта та сама. */
+if(/[?&]embed\b/.test(location.search))document.documentElement.classList.add('emb');</script>
+<style>
+html.emb body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+@media(min-width:900px){html.emb body{padding-bottom:24px}}
+html.emb header.app{display:none}
+</style>
 <link rel="stylesheet" href="apple.css">
 </head>
 <body>
@@ -431,6 +438,10 @@ function eff(o){
 
 /* ---- стан ---- */
 let links={},closed={},me=null,myRole=null,ops={},trips={},drivers=[],settings={},admins={},logs={},tab='dash';
+/* Вкладку можна вибрати адресою: finansy.html#acc (так її відкриває сторінка директора). */
+const TABS=['dash','tbl','mgr','cash','acc','rep','mon','log','set'],hashTab=()=>{const h=location.hash.slice(1);return TABS.includes(h)?h:null};
+if(hashTab())tab=hashTab();
+addEventListener('hashchange',()=>{const t=hashTab();if(t&&t!==tab){tab=t;render();scrollTo(0,0)}});
 let pFrom,pTo,curDrv=null;
 /* менеджери: у фінансах записуються як «M:Імʼя», щоб не змішуватися з водіями */
 const MK='maxbus/m_q7x2kd94vr';let mcfg={names:[],types:[]},mdays={};

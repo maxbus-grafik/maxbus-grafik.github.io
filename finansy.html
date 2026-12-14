@@ -156,7 +156,7 @@ html.v2 #t-set .sbox .ti{border-radius:0!important;box-shadow:none!important;bac
 <style>
 /* Навігація фінансів: на ноуті вузька бокова панель, що висувається при наведенні; на телефоні скляне нижнє меню. */
 #tabs{display:none!important}
-#fnav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(92vw,440px);display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:6px;border-radius:32px;background:light-dark(rgb(255 255 255/.55),rgb(40 40 42/.55));-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:.5px solid light-dark(rgb(255 255 255/.8),rgb(255 255 255/.14));box-shadow:0 10px 30px rgb(0 0 0/.16),inset 0 1px 0 light-dark(rgb(255 255 255/.9),rgb(255 255 255/.16));z-index:20}
+#fnav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px) - var(--vgap,0px));width:min(92vw,440px);display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:6px;border-radius:32px;background:light-dark(rgb(255 255 255/.55),rgb(40 40 42/.55));-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:.5px solid light-dark(rgb(255 255 255/.8),rgb(255 255 255/.14));box-shadow:0 10px 30px rgb(0 0 0/.16),inset 0 1px 0 light-dark(rgb(255 255 255/.9),rgb(255 255 255/.16));z-index:20}
 #fnav .nb{display:block;border:0;background:none;color:var(--ink);font:inherit;font-size:11px;font-weight:500;padding:6px 0;min-height:52px;border-radius:26px;cursor:pointer;text-align:center;text-decoration:none;filter:none;transition:background .3s,color .3s}
 #fnav .nb:active{transform:scale(.96)}
 #fnav svg{display:block;margin:0 auto 2px;width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
@@ -200,7 +200,7 @@ body{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 /* Графік на весь екран під шапкою: одна прокрутка, як на звичайній сторінці */
 #grafFr{display:block;width:100%;height:100%;border:0;background:transparent}
 body.grafOn{overflow:hidden}
-body.grafOn #t-graf{position:fixed;top:calc(var(--hb,90px) + 4px);left:0;right:0;bottom:0;padding:0!important;max-width:none;z-index:1}
+body.grafOn #t-graf{position:fixed;top:calc(var(--hb,90px) + 4px);left:0;right:0;bottom:calc(0px - var(--vgap,0px));padding:0!important;max-width:none;z-index:1}
 @media(min-width:900px){body.grafOn #t-graf{left:104px;right:0;bottom:16px}body.grafOn #grafFr{border-radius:20px}}
 .fbig{background:radial-gradient(520px 240px at 100% 0,rgb(255 159 10/.38),transparent 60%),linear-gradient(160deg,#232326,#111113)!important;color:#fff;padding:22px 22px 20px!important;margin-bottom:14px;display:flex;flex-direction:column;gap:6px;box-shadow:0 0 0 .5px rgb(255 255 255/.06),0 24px 48px -20px rgb(0 0 0/.5)!important}.fbig .v{font-size:clamp(36px,9vw,52px);font-weight:700;letter-spacing:-.04em;background:linear-gradient(180deg,#fff,#ffd9a0);-webkit-background-clip:text;background-clip:text;color:transparent!important}.fbig .l{order:-1;color:rgb(255 255 255/.62)!important;font-weight:600}
 /* світла тема: велика картка «Компанія винна» стає білою, тому текст темний; у темній темі як було */
@@ -1109,5 +1109,12 @@ Store.init().then(()=>Store.authOn(async u=>{
 }
 </script>
 <script src="ios-ui.js"></script>
+<script>/* iPhone, застосунок з головного екрана: коли сторінка не прокручується (вкладка «Графік»),
+   iOS іноді вважає екран коротшим на висоту рядка стану, і нижня панель «підстрибує» вгору.
+   Міряємо цю нестачу і опускаємо панель та графік на її величину; в інших випадках вона 0. */
+(function(){if(!navigator.standalone)return;var r=document.documentElement;
+function fix(){var g=Math.round(screen.height-innerHeight);if(Math.abs(screen.width-innerWidth)>1||g<0||g>80)g=0;r.style.setProperty('--vgap',g+'px')}
+fix();addEventListener('resize',fix);addEventListener('orientationchange',function(){setTimeout(fix,300)});addEventListener('pageshow',fix)})();
+</script>
 </body>
 </html>

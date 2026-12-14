@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="uk" class="v2">
 <head>
+<script>if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('emb')</script>
 <script>
 /* Сайт переїхав на https://maxbus-grafik.web.app. Зі старої адреси (github.io) одразу переходимо на нову
    з тією самою сторінкою, а старий офлайн-кеш прибираємо, щоб не показувати застарілий графік. */
@@ -138,6 +139,11 @@ table.cards td:empty{display:none}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 [hidden]{display:none!important}
+/* усередині іншої сторінки (вкладка «Мої гроші»): фон прозорий, щоб збігався з тією сторінкою */
+html.emb,html.emb body{background:transparent!important}html.emb body::before{display:none!important}
+html.emb .gate{position:static;background:transparent!important;min-height:70svh}
+html.emb .gate:not(.hide)~*{display:none!important}
+html.emb .band{max-width:calc(1240px + 2*max(2vw,12px))!important;padding-inline:max(2vw,12px)!important}
 </style>
 <link rel="stylesheet" href="apple.css">
 </head>
@@ -236,7 +242,7 @@ let me=null,name='',ops={};
 /* менеджери у фінансах записані з позначкою «M:» перед імʼям */
 const isM=n=>String(n||'').startsWith('M:'),disp=n=>isM(n)?String(n).slice(2):String(n||'');
 /* усередині сторінки водіїв (вкладка «Мої гроші») — без власної шапки */
-if(/[?&]embed=1/.test(location.search)){$('zHead').hidden=true;$('zBack').hidden=true;document.querySelector('#gate .gcard h1').hidden=true;$('gate').style.background='var(--bg)'}
+if(/[?&]embed=1/.test(location.search)){$('zHead').hidden=true;$('zBack').hidden=true;document.querySelector('#gate .gcard h1').hidden=true}
 function render(){
   const list=Object.values(ops).filter(o=>o&&o.date).sort((a,b)=>a.date.localeCompare(b.date)||(a.at||0)-(b.at||0));
   let sal=0,cash=0,pend=0;list.forEach(o=>{const e=eff(o);sal+=e.sal;cash+=e.cash;if(o.type==='fine'&&o.status==='pending'&&!o.void)pend+=o.a});

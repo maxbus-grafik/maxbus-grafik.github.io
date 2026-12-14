@@ -138,10 +138,12 @@ dialog::backdrop{background:rgba(10,12,16,.5)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script>/* Графік усередині сторінки фінансів (finansy.html#graf): ховаємо логотип і вкладку «Мої гроші». */
-if(/[?&]embed\b/.test(location.search))document.documentElement.classList.add('emb');</script>
+if(/[?&]embed\b/.test(location.search))document.documentElement.classList.add('emb','v2');</script>
 <style>
 html.emb .app .logo,html.emb .app .brand,html.emb #tabG{display:none}
 html.emb .app{border-radius:20px!important}
+/* усередині фінансів: без власної смуги прокрутки, щоб календар був рівно під шапкою фінансів */
+html.emb,html.emb body{background:transparent!important}html.emb body::before{display:none!important}html.emb{scrollbar-width:none}html.emb::-webkit-scrollbar{display:none}
 @media(max-width:899px){html.emb body{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}html.emb .fab{bottom:calc(100px + env(safe-area-inset-bottom,0px))!important}}
 </style>
 <link rel="stylesheet" href="apple.css">
@@ -185,6 +187,7 @@ html.emb .app{border-radius:20px!important}
     <button role="tab" id="tabD" aria-selected="false">Водії</button>
     <button role="tab" id="tabG" aria-selected="false">Мої гроші</button>
   </div>
+  <div class="tchips hide" id="who" style="max-width:1240px;margin:10px auto 0" aria-label="Водії"></div>
   <nav class="mch" id="mch" aria-label="Місяці"></nav>
 </header>
 <div class="banner hide eo" id="seedBox" style="margin-inline:max(2vw,12px)">
@@ -478,7 +481,12 @@ function mCell(k){
   const gap=s0&&s1&&!T(s0.t).w&&!T(s1.t).w?'<span class="gap">ніхто</span>':'';
   return tags+gap+(dd&&dd.note?`<span class="nt">${esc(dd.note)}</span>`:'');
 }
-const dCell=k=>tripsOn(k).map(([,t])=>tripChip(t)).join('');
+/* вибраний водій у «Водії»: його поїздки виділені, інші бліді (як на сторінці водіїв) */
+let hl='';try{hl=localStorage.getItem('maxbus-hl')||''}catch(e){}
+const dCell=k=>tripsOn(k).map(([,t])=>tripChip(t,hl)).join('');
+function renderWho(){const on=tab==='d';$('who').classList.toggle('hide',!on);if(!on)return;
+  const names=[...new Set(drivers)];if(hl&&got.drivers&&names.length&&!names.includes(hl))hl='';
+  $('who').innerHTML=names.length?`<span class="small" style="align-self:center">Водій:</span>`+names.map(n=>`<button class="chip" data-n="${esc(n)}" aria-pressed="${n===hl}">${esc(n)}</button>`).join('')+(hl?`<button class="chip" data-n="">Усі</button>`:''):''}
 /* вкладка «Мої гроші»: сторінка zarplata.html всередині, завантажується при першому відкритті */
 function renderMoney(){const on=tab==='g',fr=$('moneyFr');
   ['calMain','mch','fab','mainBand'].forEach(id=>$(id)&&$(id).classList.toggle('hide',on));$('gTools').classList.toggle('hide',!on);
@@ -486,8 +494,8 @@ function renderMoney(){const on=tab==='g',fr=$('moneyFr');
   if(on&&!fr.getAttribute('src')){fr.addEventListener('load',()=>{const fit=()=>{try{const d=fr.contentDocument;fr.style.height=Math.max(d.documentElement.scrollHeight,innerHeight*0.8)+'px'}catch(e){}};fit();try{new ResizeObserver(fit).observe(fr.contentDocument.body)}catch(e){}});fr.setAttribute('src','zarplata.html?embed=1&t='+Date.now())}
   return on}
 function render(){
-  if(renderMoney()){$('mTools').classList.add('hide');$('dTools').classList.add('hide');$('tabM').setAttribute('aria-selected',false);$('tabD').setAttribute('aria-selected',false);return}
-  renderFrame();renderGrid(tab==='m'?mCell:dCell);
+  if(renderMoney()){$('who').classList.add('hide');$('mTools').classList.add('hide');$('dTools').classList.add('hide');$('tabM').setAttribute('aria-selected',false);$('tabD').setAttribute('aria-selected',false);return}
+  renderWho();renderFrame();renderGrid(tab==='m'?mCell:dCell);
   $('mTools').classList.toggle('hide',tab!=='m');$('dTools').classList.toggle('hide',tab!=='d');
   $('tabM').setAttribute('aria-selected',tab==='m');$('tabD').setAttribute('aria-selected',tab==='d');
   $('fab').setAttribute('aria-label',tab==='m'?'Змінити сьогоднішній день':'Додати поїздку');
@@ -519,6 +527,7 @@ function renderDrv(){
 
 /* ---- managers interactions ---- */
 function setTab(t){tab=t;render()}
+$('who').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;hl=b.dataset.n;try{localStorage.setItem('maxbus-hl',hl)}catch(err){}render()});
 $('tabM').onclick=()=>setTab('m');$('tabD').onclick=()=>setTab('d');$('tabG').onclick=()=>setTab('g');
 function setMode(m){mode=m;$('mEdit').setAttribute('aria-pressed',m==='edit');$('mPaint').setAttribute('aria-pressed',m==='paint');$('paintBar').classList.toggle('hide',m!=='paint')}
 $('mEdit').onclick=()=>setMode('edit');$('mPaint').onclick=()=>setMode('paint');

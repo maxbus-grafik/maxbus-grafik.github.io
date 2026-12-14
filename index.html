@@ -139,6 +139,10 @@ dialog::backdrop{background:rgba(10,12,16,.5)}
 </style>
 <script>/* Графік усередині сторінки фінансів (finansy.html#graf): ховаємо логотип і вкладку «Мої гроші». */
 if(/[?&]embed\b/.test(location.search))document.documentElement.classList.add('emb','v2');</script>
+<script>/* Графік усередині фінансів: поки відкрите вікно (додати/змінити зміну), ховаємо нижню панель фінансів, щоб кнопки вікна не опинялись під нею. */
+if(/[?&]embed\b/.test(location.search))addEventListener('DOMContentLoaded',function(){var pb;try{pb=parent.document.body}catch(e){return}
+function sync(){pb.classList.toggle('frDlg',!!document.querySelector('dialog[open]'))}
+document.querySelectorAll('dialog').forEach(function(d){new MutationObserver(sync).observe(d,{attributes:true,attributeFilter:['open']});d.addEventListener('close',sync)});sync()});</script>
 <style>
 html.emb .app .logo,html.emb .app .brand,html.emb #tabG{display:none}
 html.emb .app{border-radius:20px!important;padding-top:10px!important}

@@ -131,4 +131,6 @@ html.v2 .gate{background:radial-gradient(900px 500px at 80% -10%,rgb(255 159 10/
 /* Рядок стану iPhone (повний екран): легке затемнення під годинником і батареєю,
    щоб їх білий текст було видно і на світлій шапці, і коли сторінку прокручено. */
 html::after{content:"";position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top,0px) * 1.3);background:linear-gradient(light-dark(rgb(0 0 0/.5),rgb(0 0 0/.35)) 55%,transparent);pointer-events:none;z-index:2147483000}
+/* усередині іншої сторінки (графік у фінансах, «Мої гроші») затемнення не потрібне: його вже малює зовнішня сторінка */
+html.emb::after{display:none}
 @media print{html::after{display:none}}

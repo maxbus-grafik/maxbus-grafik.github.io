@@ -145,6 +145,7 @@ table.cards td:empty{display:none}
 /* усередині іншої сторінки (вкладка «Мої гроші»): фон прозорий, щоб збігався з тією сторінкою */
 html.emb,html.emb body{background:transparent!important}html.emb body::before{display:none!important}
 html.emb .app{padding-top:10px!important}
+html.emb::after{display:none!important}
 html.emb .gate{position:static;background:transparent!important;min-height:70svh}
 html.emb .gate:not(.hide)~*{display:none!important}
 html.emb .band{max-width:calc(1240px + 2*max(2vw,12px))!important;padding-inline:max(2vw,12px)!important}

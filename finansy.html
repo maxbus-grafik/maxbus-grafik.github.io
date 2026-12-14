@@ -1112,15 +1112,5 @@ Store.init().then(()=>Store.authOn(async u=>{
 }
 </script>
 <script src="ios-ui.js"></script>
-<script>/* Тимчасова діагностика: 5 швидких дотиків до шапки показують/ховають розміри екрана. */
-(function(){var n=0,t=0,box=null,iv=0;
-function px(v){var d=document.createElement('div');d.style.cssText='position:fixed;top:0;left:0;width:0;visibility:hidden;height:'+v;document.body.appendChild(d);var h=Math.round(d.getBoundingClientRect().height*10)/10;d.remove();return h}
-function draw(){var nv=document.getElementById('fnav'),r=nv?nv.getBoundingClientRect():null,se=document.scrollingElement,vv=window.visualViewport;
-box.textContent=['innerH '+innerHeight+' · screenH '+screen.height,'vv '+(vv?Math.round(vv.height)+' top '+Math.round(vv.offsetTop):'-'),'vh '+px('100vh')+' lvh '+px('100lvh')+' dvh '+px('100dvh')+' svh '+px('100svh'),'safe top '+px('env(safe-area-inset-top)')+' bottom '+px('env(safe-area-inset-bottom)'),'clientH '+document.documentElement.clientHeight+' scrollH '+se.scrollHeight+' scrollY '+Math.round(scrollY),'body '+Math.round(document.body.getBoundingClientRect().height)+' '+getComputedStyle(document.body).overflow,'nav bottom '+(r?Math.round(r.bottom):'-'),'standalone '+navigator.standalone+' mode '+(matchMedia('(display-mode: standalone)').matches?'standalone':matchMedia('(display-mode: fullscreen)').matches?'fullscreen':'browser'),'tab '+location.hash].join('\n')}
-function toggle(){if(box){box.remove();box=null;clearInterval(iv);localStorage.removeItem('mbDbg');return}
-box=document.createElement('pre');box.style.cssText='position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 70px);z-index:2147483646;margin:0;padding:10px;border-radius:12px;background:rgb(0 0 0/.8);color:#0f0;font:12px/1.4 ui-monospace,monospace;white-space:pre-wrap;pointer-events:none';document.body.appendChild(box);localStorage.setItem('mbDbg','1');draw();iv=setInterval(draw,500)}
-document.addEventListener('click',function(e){if(!e.target.closest('header.app'))return;var now=Date.now();n=now-t<600?n+1:1;t=now;if(n>=5){n=0;toggle()}});
-if(localStorage.getItem('mbDbg'))addEventListener('load',toggle);})();
-</script>
 </body>
 </html>

@@ -138,3 +138,7 @@ html::after{content:"";position:fixed;top:0;left:0;right:0;height:calc(env(safe-
 /* усередині іншої сторінки (графік у фінансах, «Мої гроші») затемнення не потрібне: його вже малює зовнішня сторінка */
 html.emb::after{display:none}
 @media print{html::after{display:none}}
+
+/* Поки відкрите вікно (людина, зміна, операція), сторінка під ним не прокручується разом із ним. */
+dialog{overscroll-behavior:contain}
+html:has(dialog[open]){overflow:hidden}

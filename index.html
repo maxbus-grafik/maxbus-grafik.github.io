@@ -91,6 +91,8 @@ input[type=checkbox]{width:20px;min-height:20px;height:20px}
 .tr.back.b16{border-color:var(--b16)}.tr.back.b40{border-color:var(--b40)}.tr.back.b48{border-color:var(--b48)}
 .tr.dim{opacity:.3}
 .tr.mine{box-shadow:0 0 0 2px var(--hi)}
+.p.dim{opacity:.3}
+.p.mine{box-shadow:0 0 0 2px var(--hi)}
 @media(max-width:700px){.p .t{display:none}.p{padding:1px 4px;font-size:12px}.c{padding:4px 1px}.nt{font-size:11px}.tr{font-size:11px;padding:1px 3px}}
 .fab{position:fixed;right:max(20px,env(safe-area-inset-right,0px));bottom:max(24px,calc(env(safe-area-inset-bottom,0px) + 12px));width:60px;height:60px;border-radius:18px;border:0;background:var(--hi);color:var(--hiInk);font-size:34px;font-weight:300;line-height:1;box-shadow:0 2px 6px rgba(0,0,0,.3);z-index:5;padding:0}
 .fab:hover{background:var(--hi);filter:brightness(1.05)}
@@ -482,15 +484,20 @@ function mCell(k){
   const dd=days[k];
   const tags=[0,1].map(p=>{const s=shiftOf(k,p);if(!s)return '';const t=T(s.t);if(t.id==='off')return '';
     const x=eff(s);const tm=t.w&&x.s?` <span class="t">${esc(hm(x.s))}–${esc(hm(x.e))}</span>`:'';
-    return `<span class="p ${p?'b':'a'}${t.w?'':' off'}">${esc(cfg.names[p])}${t.id==='z'?'':' · '+esc(t.code)}${tm}</span>`}).join('');
+    return `<span class="p ${p?'b':'a'}${t.w?'':' off'}${hlm===''?'':String(p)===hlm?' mine':' dim'}">${esc(cfg.names[p])}${t.id==='z'?'':' · '+esc(t.code)}${tm}</span>`}).join('');
   const s0=shiftOf(k,0),s1=shiftOf(k,1);
   const gap=s0&&s1&&!T(s0.t).w&&!T(s1.t).w?'<span class="gap">ніхто</span>':'';
   return tags+gap+(dd&&dd.note?`<span class="nt">${esc(dd.note)}</span>`:'');
 }
 /* вибраний водій у «Водії»: його поїздки виділені, інші бліді (як на сторінці водіїв) */
 let hl='';try{hl=localStorage.getItem('maxbus-hl')||''}catch(e){}
+/* вибраний менеджер у «Менеджери»: його зміни виділені, інші бліді */
+let hlm='';try{hlm=localStorage.getItem('maxbus-hlm')||''}catch(e){}if(hlm!=='0'&&hlm!=='1')hlm='';
 const dCell=k=>tripsOn(k).map(([,t])=>tripChip(t,hl)).join('');
-function renderWho(){const on=tab==='d';$('who').classList.toggle('hide',!on);if(!on)return;
+function renderWho(){const w=$('who');w.classList.toggle('hide',tab!=='d'&&tab!=='m');
+  if(tab==='m'){w.setAttribute('aria-label','Менеджери');
+    w.innerHTML=`<span class="small" style="align-self:center">Менеджер:</span>`+[0,1].map(p=>`<button class="chip ${p?'pb':'pa'}" data-p="${p}" aria-pressed="${String(p)===hlm}">${esc(cfg.names[p]||'')}</button>`).join('')+(hlm!==''?`<button class="chip" data-p="">Усі</button>`:'');return}
+  if(tab!=='d')return;w.setAttribute('aria-label','Водії');
   const names=[...new Set(drivers)];if(hl&&got.drivers&&names.length&&!names.includes(hl))hl='';
   $('who').innerHTML=names.length?`<span class="small" style="align-self:center">Водій:</span>`+names.map(n=>`<button class="chip" data-n="${esc(n)}" aria-pressed="${n===hl}">${esc(n)}</button>`).join('')+(hl?`<button class="chip" data-n="">Усі</button>`:''):''}
 /* вкладка «Мої гроші»: сторінка zarplata.html всередині, завантажується при першому відкритті */
@@ -533,7 +540,8 @@ function renderDrv(){
 
 /* ---- managers interactions ---- */
 function setTab(t){tab=t;render()}
-$('who').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;hl=b.dataset.n;try{localStorage.setItem('maxbus-hl',hl)}catch(err){}render()});
+$('who').addEventListener('click',e=>{const m=e.target.closest('[data-p]');if(m){hlm=m.dataset.p;try{localStorage.setItem('maxbus-hlm',hlm)}catch(err){}render();return}
+  const b=e.target.closest('[data-n]');if(!b)return;hl=b.dataset.n;try{localStorage.setItem('maxbus-hl',hl)}catch(err){}render()});
 $('tabM').onclick=()=>setTab('m');$('tabD').onclick=()=>setTab('d');$('tabG').onclick=()=>setTab('g');
 function setMode(m){mode=m;$('mEdit').setAttribute('aria-pressed',m==='edit');$('mPaint').setAttribute('aria-pressed',m==='paint');$('paintBar').classList.toggle('hide',m!=='paint')}
 $('mEdit').onclick=()=>setMode('edit');$('mPaint').onclick=()=>setMode('paint');

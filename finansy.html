@@ -625,7 +625,7 @@ const allDrivers=()=>[...new Set([...drivers,...Object.values(ops).map(o=>o&&o.d
 const allManagers=()=>[...new Set([...(mcfg.names||[]).filter(Boolean).map(n=>'M:'+n),...Object.values(ops).map(o=>o&&o.driver).filter(isM)])].sort((a,b)=>a.localeCompare(b,'uk'));
 /* відпрацьовані зміни менеджерів з графіка: робочий тип зміни, день уже минув */
 function shiftsDone(from,to){const out=[],tp=id=>(mcfg.types||[]).find(t=>t&&t.id===id);
-  Object.entries(mdays).forEach(([k,d])=>{if(!d||k<from||k>to||k>today())return;(mcfg.names||[]).forEach((n,p)=>{const x=d['p'+p],t=x&&tp(x.t);if(t&&t.w&&n)out.push({date:k,name:'M:'+n,pay:payTo('M:'+n),t})})});
+  Object.entries(mdays).forEach(([k,d])=>{if(!d||k<from||k>to||k>today())return;(mcfg.names||[]).forEach((n,p)=>{const x=d['p'+p],t=x&&tp(x.t);if(t&&t.w&&n)out.push({date:k,name:'M:'+n,pay:payTo('M:'+n),t,sa:t.pay&&x.a>0?x.a:0})})});
   return out.sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name,'uk'))}
 const mRate=n=>((settings.mrates||{})[dkey(disp(n))])||0;
 /* менеджер (механік), який також є водієм: гроші за зміни йдуть на водія, щоб усе було в одній картці й у «Моїх грошах» */
@@ -766,7 +766,7 @@ $('mgrTbl').onclick=e=>{const r=e.target.closest('tbody tr'),b=e.target.closest(
 $('mAddOp').onclick=()=>openOp(null,'advance',0,'m');
 let maccRows=[];
 function renderMacc(){
-  maccRows=shiftsDone(pFrom,pTo).map(x=>{const id=maccIdFor(x.date,x.pay);return{...x,id,done:!!ops[id]||isClosed(x.date),lock:!ops[id]&&isClosed(x.date),a:ops[id]?ops[id].a:mRate(x.name)}});
+  maccRows=shiftsDone(pFrom,pTo).map(x=>{const id=maccIdFor(x.date,x.pay);return{...x,id,done:!!ops[id]||isClosed(x.date),lock:!ops[id]&&isClosed(x.date),a:ops[id]?ops[id].a:x.sa||mRate(x.name)}});
   const nNew=maccRows.filter(r=>!r.done).length;
   $('maccTbl').innerHTML=`<thead><tr><th><input type="checkbox" id="maccAll" ${nNew?'checked':'disabled'} aria-label="Вибрати всі"></th><th class="l">Дата</th><th class="l">Менеджер</th><th class="l">Зміна</th><th>Сума, ₴</th></tr></thead><tbody>`+
     (maccRows.map((r,i)=>`<tr><td>${r.done?'':`<input type="checkbox" data-i="${i}" checked>`}</td><td class="l">${fmtD(r.date)}</td><td class="l"><span>${esc(disp(r.name))}${r.pay!==r.name?`<br><span class="small">→ суміщення, ${esc(r.pay)}</span>`:''}</span></td><td class="l">${esc(r.t.name||'')}</td><td>${r.lock?'<span class="tag">місяць закрито</span>':r.done?`${money(r.a)} <span class="tag">нараховано</span>`:`<input data-s="${i}" inputmode="decimal" style="width:120px;text-align:right" value="${(r.a/100).toFixed(2).replace('.',',')}">`}</td></tr>`).join('')||'<tr><td colspan="5" class="l small">За цей період відпрацьованих змін немає.</td></tr>')+'</tbody>';
@@ -1109,7 +1109,7 @@ function start(){if(started)return;started=true;
   Store.on('maxbus/drivers',v=>{drivers=(Array.isArray(v)?v:v?Object.values(v):[]).filter(Boolean);render()});
   /* графік менеджерів: якщо правила ще не дозволяють його читати, решта фінансів працює далі */
   const mq=()=>{if(tab==='mgr')setStatus('Графік змін менеджерів недоступний: опублікуйте оновлені правила бази.',true)};
-  Store.on(MK+'/cfg',v=>{mcfg={names:(v&&Array.isArray(v.names))?v.names.map(n=>n||''):(v&&v.names&&typeof v.names==='object')?Object.values(v.names):[],gone:(v&&Array.isArray(v.gone))?v.gone.filter(x=>x!=null).map(Number):[],types:(v&&Array.isArray(v.types))?v.types:[]};render()},mq);
+  Store.on(MK+'/cfg',v=>{mcfg={names:(v&&Array.isArray(v.names))?v.names.map(n=>n||''):(v&&v.names&&typeof v.names==='object')?Object.values(v.names):[],gone:(v&&Array.isArray(v.gone))?v.gone.filter(x=>x!=null).map(Number):[],types:(v&&Array.isArray(v.types))?v.types:[]};if(!mcfg.types.some(t=>t&&t.id==='esc'))mcfg.types.push({id:'esc',name:'Суміщення',code:'См',w:true,pay:true});render()},mq);
   Store.on(MK+'/days',v=>{mdays=v||{};render()},mq)}
 fillMonths();setMonth(today().slice(0,7));render();gate('load');
 Store.init().then(()=>Store.authOn(async u=>{

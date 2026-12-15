@@ -92,6 +92,9 @@ input[type=checkbox]{width:20px;min-height:20px;height:20px}
 .tr.dim{opacity:.3}
 .tr.mine{box-shadow:0 0 0 2px var(--hi)}
 .p.dim{opacity:.3}
+.p.pm{background:var(--pc)}
+.p.pm.off{background:transparent}
+.chip.pm[aria-pressed=true]{background:var(--pc)!important;border-color:var(--pc);color:#fff}
 .p.mine{box-shadow:0 0 0 2px var(--hi)}
 @media(max-width:700px){.p .t{display:none}.p{padding:1px 4px;font-size:12px}.c{padding:4px 1px}.nt{font-size:11px}.tr{font-size:11px;padding:1px 3px}}
 .fab{position:fixed;right:max(20px,env(safe-area-inset-right,0px));bottom:max(24px,calc(env(safe-area-inset-bottom,0px) + 12px));width:60px;height:60px;border-radius:18px;border:0;background:var(--hi);color:var(--hiInk);font-size:34px;font-weight:300;line-height:1;box-shadow:0 2px 6px rgba(0,0,0,.3);z-index:5;padding:0}
@@ -224,6 +227,12 @@ html.emb,html.emb body{background:transparent!important}html.emb body::before{di
     <span class="lab small">Зміна:</span><span id="paintType" style="display:flex;flex-wrap:wrap;gap:6px"></span>
     <span class="small" style="flex-basis:100%">Торкайтеся днів у календарі вище. Повторний дотик тією ж зміною прибирає її.</span>
   </div>
+  <div class="card eo" style="margin-top:12px">
+    <h2>Менеджери</h2>
+    <div class="tchips" id="mgrList"></div>
+    <form class="bar" id="mgrAdd" style="margin-top:12px;flex-wrap:nowrap"><input id="mgrName" maxlength="30" placeholder="Імʼя нового менеджера"><button class="pri" type="submit" style="flex:none">Додати</button></form>
+    <span class="small">Щоб прибрати менеджера, натисніть на його імʼя. Його старі зміни залишаться в графіку. Перейменувати можна в «Налаштуваннях».</span>
+  </div>
   <div class="cols" style="margin-top:12px">
     <div class="card"><h2 id="statTitle">Підсумок</h2><div class="stat" id="stats"></div></div>
     <div class="card eo">
@@ -294,7 +303,8 @@ html.emb,html.emb body{background:transparent!important}html.emb body::before{di
   <details class="card eo" id="setBox">
     <summary>Налаштування: менеджери та типи змін</summary>
     <form class="form" id="setForm" style="margin-top:12px">
-      <div class="row2"><label>Перший менеджер<input id="n0" maxlength="30"></label><label>Другий менеджер<input id="n1" maxlength="30"></label></div>
+      <div class="small">Імена менеджерів</div>
+      <div class="row2" id="mgrNames"></div>
       <div class="small">Типи змін: назва, позначка, початок, кінець, чи це робочий час.</div>
       <div id="types" style="display:grid;gap:8px"></div>
       <div class="bar"><button type="button" id="addType">+ Додати тип зміни</button><button class="pri" type="submit">Зберегти</button></div>
@@ -465,6 +475,12 @@ let cfg=JSON.parse(JSON.stringify(DEF)),days={};
 const got={cfg:false,days:false,trips:false,drivers:false};
 let tab='m',mode='edit',paintP=0,paintT='z';const undoStack=[];
 const T=id=>cfg.types.find(t=>t.id===id);
+/* менеджерів може бути скільки завгодно: зміни зберігаються як p0, p1, p2… за номером у cfg.names; прибраний менеджер лишається в cfg.gone, щоб його старі зміни не змішались з іншими */
+const PC=['var(--a)','var(--b)','#30a46c','#8e4ec6','#0d9488','#c2410c','#5856d6','#a2845e'];
+const pcol=p=>PC[p%PC.length];
+const allP=()=>(cfg.names||[]).map((n,i)=>i).filter(i=>cfg.names[i]);
+const actP=()=>allP().filter(i=>!(cfg.gone||[]).includes(i));
+const dayP=k=>{const d=days[k]||{};return allP().filter(i=>!(cfg.gone||[]).includes(i)||(d['p'+i]&&T(d['p'+i].t)))};
 const eff=s=>{const t=T(s.t)||{};return {s:s.s||t.s||'',e:s.e||t.e||''}};
 const mins=(s,e)=>{if(!s||!e)return 0;const a=+s.slice(0,2)*60+ +s.slice(3),b=+e.slice(0,2)*60+ +e.slice(3);return ((b-a+1440)%1440)||1440};
 const hm=s=>s?s.replace(/^0/,'').replace(':00',''):'';
@@ -477,26 +493,26 @@ function change(list){if(!ready()){setStatus('Ще завантажується 
   undoStack.push(list.map(([k])=>[k,days[k]?JSON.parse(JSON.stringify(days[k])):null]));if(undoStack.length>30)undoStack.shift();
   list.forEach(([k,o])=>writeDay(k,o));$('undo').disabled=false;render()}
 $('undo').onclick=()=>{const p=undoStack.pop();if(!p)return;p.forEach(([k,o])=>writeDay(k,o));$('undo').disabled=!undoStack.length;render()};
-const clean=o=>o&&(o.p0||o.p1||o.note)?o:null;
+const clean=o=>o&&(o.note||Object.keys(o).some(x=>/^p\d+$/.test(x)&&o[x]))?o:null;
 
 /* ---- render ---- */
 function mCell(k){
   const dd=days[k];
-  const tags=[0,1].map(p=>{const s=shiftOf(k,p);if(!s)return '';const t=T(s.t);if(t.id==='off')return '';
+  const tags=allP().map(p=>{const s=shiftOf(k,p);if(!s)return '';const t=T(s.t);if(t.id==='off')return '';
     const x=eff(s);const tm=t.w&&x.s?` <span class="t">${esc(hm(x.s))}–${esc(hm(x.e))}</span>`:'';
-    return `<span class="p ${p?'b':'a'}${t.w?'':' off'}${hlm===''?'':String(p)===hlm?' mine':' dim'}">${esc(cfg.names[p])}${t.id==='z'?'':' · '+esc(t.code)}${tm}</span>`}).join('');
-  const s0=shiftOf(k,0),s1=shiftOf(k,1);
-  const gap=s0&&s1&&!T(s0.t).w&&!T(s1.t).w?'<span class="gap">ніхто</span>':'';
+    return `<span class="p pm${t.w?'':' off'}${hlm===''?'':String(p)===hlm?' mine':' dim'}" style="--pc:${pcol(p)}">${esc(cfg.names[p])}${t.id==='z'?'':' · '+esc(t.code)}${tm}</span>`}).join('');
+  const ap=actP(),ss=ap.map(p=>shiftOf(k,p));
+  const gap=ap.length&&ss.every(s=>s&&!T(s.t).w)?'<span class="gap">ніхто</span>':'';
   return tags+gap+(dd&&dd.note?`<span class="nt">${esc(dd.note)}</span>`:'');
 }
 /* вибраний водій у «Водії»: його поїздки виділені, інші бліді (як на сторінці водіїв) */
 let hl='';try{hl=localStorage.getItem('maxbus-hl')||''}catch(e){}
 /* вибраний менеджер у «Менеджери»: його зміни виділені, інші бліді */
-let hlm='';try{hlm=localStorage.getItem('maxbus-hlm')||''}catch(e){}if(hlm!=='0'&&hlm!=='1')hlm='';
+let hlm='';try{hlm=localStorage.getItem('maxbus-hlm')||''}catch(e){}if(!/^\d+$/.test(hlm))hlm='';
 const dCell=k=>tripsOn(k).map(([,t])=>tripChip(t,hl)).join('');
 function renderWho(){const w=$('who');w.classList.toggle('hide',tab!=='d'&&tab!=='m');
   if(tab==='m'){w.setAttribute('aria-label','Менеджери');
-    w.innerHTML=`<span class="small" style="align-self:center">Менеджер:</span>`+[0,1].map(p=>`<button class="chip ${p?'pb':'pa'}" data-p="${p}" aria-pressed="${String(p)===hlm}">${esc(cfg.names[p]||'')}</button>`).join('')+(hlm!==''?`<button class="chip" data-p="">Усі</button>`:'');return}
+    w.innerHTML=`<span class="small" style="align-self:center">Менеджер:</span>`+actP().map(p=>`<button class="chip pm" style="--pc:${pcol(p)}" data-p="${p}" aria-pressed="${String(p)===hlm}">${esc(cfg.names[p]||'')}</button>`).join('')+(hlm!==''?`<button class="chip" data-p="">Усі</button>`:'');return}
   if(tab!=='d')return;w.setAttribute('aria-label','Водії');
   const names=[...new Set(drivers)];if(hl&&got.drivers&&names.length&&!names.includes(hl))hl='';
   $('who').innerHTML=names.length?`<span class="small" style="align-self:center">Водій:</span>`+names.map(n=>`<button class="chip" data-n="${esc(n)}" aria-pressed="${n===hl}">${esc(n)}</button>`).join('')+(hl?`<button class="chip" data-n="">Усі</button>`:''):''}
@@ -512,22 +528,35 @@ function render(){
   $('mTools').classList.toggle('hide',tab!=='m');$('dTools').classList.toggle('hide',tab!=='d');
   $('tabM').setAttribute('aria-selected',tab==='m');$('tabD').setAttribute('aria-selected',tab==='d');
   $('fab').setAttribute('aria-label',tab==='m'?'Змінити сьогоднішній день':'Додати поїздку');
-  if(tab==='m'){renderToday();renderStats();renderPaint()}else renderDrv();
+  if(tab==='m'){renderToday();renderStats();renderPaint();renderMgr()}else renderDrv();
   $('seedBox').classList.toggle('hide',!(ready()&&!Object.keys(days).length&&!Object.keys(trips).length&&!drivers.length));
 }
 function describe(k,p){const s=shiftOf(k,p);if(!s)return 'не вказано';const t=T(s.t),x=eff(s);return t.name+(t.w&&x.s?` ${x.s}–${x.e}`:'')}
 function renderToday(){const k=kOf(new Date());
-  $('todayBox').innerHTML=`<span><b>Сьогодні, ${esc(dayTitle(k))}</b></span>`+[0,1].map(p=>`<span><span class="dot" style="background:var(--${p?'b':'a'})"></span>${esc(cfg.names[p])}: <b>${esc(describe(k,p))}</b></span>`).join('')}
+  $('todayBox').innerHTML=`<span><b>Сьогодні, ${esc(dayTitle(k))}</b></span>`+dayP(k).map(p=>`<span><span class="dot" style="background:${pcol(p)}"></span>${esc(cfg.names[p])}: <b>${esc(describe(k,p))}</b></span>`).join('')}
 function renderStats(){const dim=new Date(Y,M+1,0).getDate();
   $('statTitle').textContent='Підсумок: '+MON[M].toLowerCase()+' '+Y;
   let h='<span></span><span class="h">Робочих днів</span><span class="h">Годин</span><span class="h">Вихідних</span>';
-  [0,1].forEach(p=>{let w=0,m=0,o=0;for(let d=1;d<=dim;d++){const s=shiftOf(key(Y,M,d),p);if(!s)continue;const t=T(s.t);if(t.w){w++;const x=eff(s);m+=mins(x.s,x.e)}else o++}
-    h+=`<span><span class="dot" style="background:var(--${p?'b':'a'})"></span>${esc(cfg.names[p])}</span><span class="big">${w}</span><span class="big">${m?Math.round(m/6)/10:'—'}</span><span class="big">${o}</span>`});
+  allP().forEach(p=>{let w=0,m=0,o=0;for(let d=1;d<=dim;d++){const s=shiftOf(key(Y,M,d),p);if(!s)continue;const t=T(s.t);if(t.w){w++;const x=eff(s);m+=mins(x.s,x.e)}else o++}
+    if((cfg.gone||[]).includes(p)&&!w&&!o)return;
+    h+=`<span><span class="dot" style="background:${pcol(p)}"></span>${esc(cfg.names[p])}</span><span class="big">${w}</span><span class="big">${m?Math.round(m/6)/10:'—'}</span><span class="big">${o}</span>`});
   $('stats').innerHTML=h}
+function renderMgr(){const ap=actP();
+  $('mgrList').innerHTML=ap.map(p=>`<button class="chip" data-mi="${p}" title="${ap.length>1?'Прибрати':'Останнього менеджера прибрати не можна'}"><span class="dot" style="background:${pcol(p)};margin-right:6px"></span>${esc(cfg.names[p])}${ap.length>1?' ✕':''}</button>`).join('')||'<span class="small">Додайте менеджерів нижче.</span>'}
+function saveCfg(){Store.set(MK+'/cfg',cfg);render()}
+$('mgrAdd').addEventListener('submit',e=>{e.preventDefault();const n=$('mgrName').value.trim();if(!n||!ready())return;
+  if(actP().some(p=>cfg.names[p]===n)){setStatus('Такий менеджер уже є.',true);return}
+  const old=allP().find(p=>cfg.names[p]===n);
+  if(old!==undefined)cfg={...cfg,gone:(cfg.gone||[]).filter(x=>x!==old)};else cfg={...cfg,names:[...cfg.names,n]};
+  $('mgrName').value='';saveCfg();setStatus('Менеджера додано: '+n+'.')});
+$('mgrList').addEventListener('click',e=>{const b=e.target.closest('[data-mi]');if(!b||!ready())return;const p=+b.dataset.mi;if(actP().length<2)return;
+  if(!confirm('Прибрати менеджера «'+cfg.names[p]+'»? Його старі зміни залишаться в графіку.'))return;
+  cfg={...cfg,gone:[...new Set([...(cfg.gone||[]),p])]};if(hlm===String(p))hlm='';saveCfg()});
 function renderPaint(){
-  $('paintWho').innerHTML=[0,1,2].map(p=>`<button class="chip ${p===0?'pa':p===1?'pb':''}" data-pp="${p}" aria-pressed="${paintP===p}">${p===2?'Обом':esc(cfg.names[p])}</button>`).join('');
+  const ap=actP();if(paintP!==-1&&!ap.includes(paintP))paintP=ap.length?ap[0]:-1;
+  $('paintWho').innerHTML=ap.map(p=>`<button class="chip pm" style="--pc:${pcol(p)}" data-pp="${p}" aria-pressed="${paintP===p}">${esc(cfg.names[p])}</button>`).join('')+(ap.length>1?`<button class="chip" data-pp="-1" aria-pressed="${paintP===-1}">${ap.length===2?'Обом':'Усім'}</button>`:'');
   $('paintType').innerHTML=cfg.types.map(t=>`<button class="chip" data-pt="${esc(t.id)}" aria-pressed="${paintT===t.id}">${esc(t.name)}</button>`).join('')+`<button class="chip" data-pt="" aria-pressed="${paintT===''}">Стерти</button>`;
-  [['tWho',[0,1].map(p=>`<option value="${p}">${esc(cfg.names[p])}</option>`).join('')],['tWork',cfg.types.filter(t=>t.w).map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')],['tOff','<option value="">Не позначати</option>'+cfg.types.filter(t=>!t.w).map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')]].forEach(([id,html])=>{const el=$(id),v=el.value;if(el.dataset.h!==html){el.innerHTML=html;el.dataset.h=html;if(el.dataset.set&&[...el.options].some(o=>o.value===v))el.value=v;else if(id==='tOff'&&T('off'))el.value='off';el.dataset.set=1}});
+  [['tWho',actP().map(p=>`<option value="${p}">${esc(cfg.names[p])}</option>`).join('')],['tWork',cfg.types.filter(t=>t.w).map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')],['tOff','<option value="">Не позначати</option>'+cfg.types.filter(t=>!t.w).map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')]].forEach(([id,html])=>{const el=$(id),v=el.value;if(el.dataset.h!==html){el.innerHTML=html;el.dataset.h=html;if(el.dataset.set&&[...el.options].some(o=>o.value===v))el.value=v;else if(id==='tOff'&&T('off'))el.value='off';el.dataset.set=1}});
 }
 function renderDrv(){
   $('dStatTitle').textContent='Виїзди: '+MON[M].toLowerCase()+' '+Y;
@@ -551,25 +580,25 @@ $('cal').addEventListener('click',e=>{const c=e.target.closest('.c[data-k]');if(
   if(role==='view'){roDay(k);return}
   if(tab==='d'){openDay(k);return}
   if(mode==='edit'){openShift(k);return}
-  const o=JSON.parse(JSON.stringify(days[k]||{date:k}));const ps=paintP===2?[0,1]:[paintP];
+  const o=JSON.parse(JSON.stringify(days[k]||{date:k}));const ps=paintP===-1?actP():[paintP];if(!ps.length)return;
   const same=paintT&&ps.every(p=>o['p'+p]&&o['p'+p].t===paintT);
   ps.forEach(p=>{if(!paintT||same)delete o['p'+p];else o['p'+p]=mkShift(paintT)});change([[k,clean(o)]])});
 $('fab').onclick=()=>{const d=new Date(),k=d.getFullYear()===Y&&d.getMonth()===M?kOf(d):key(Y,M,1);if(tab==='m')openShift(k);else openTrip(null,k)};
 
 let dk=null,dState=null;
 function openShift(k){if(!ready()){setStatus('Ще завантажується — спробуйте за мить.',true);return}
-  dk=k;const cur=days[k]||{};dState=[0,1].map(p=>cur['p'+p]&&T(cur['p'+p].t)?{...cur['p'+p]}:null);
+  dk=k;const cur=days[k]||{};dState={};dayP(k).forEach(p=>{dState[p]=cur['p'+p]&&T(cur['p'+p].t)?{...cur['p'+p]}:null});
   $('dTitle').textContent=dayTitle(k);$('dNote').value=cur.note||'';drawShift();openD($('dlg'))}
 function drawShift(){
-  $('dPeople').innerHTML=[0,1].map(p=>{const s=dState[p],t=s&&T(s.t);
-    return `<div style="border-left:5px solid var(--${p?'b':'a'});padding-left:12px;display:grid;gap:8px"><b style="font-weight:500">${esc(cfg.names[p])}</b>
-    <div class="tchips">${cfg.types.map(x=>`<button type="button" class="chip ${p?'pb':'pa'}" data-p="${p}" data-t="${esc(x.id)}" aria-pressed="${!!s&&s.t===x.id}">${esc(x.name)}</button>`).join('')}<button type="button" class="chip" data-p="${p}" data-t="" aria-pressed="${!s}">Немає</button></div>
+  $('dPeople').innerHTML=Object.keys(dState).map(Number).map(p=>{const s=dState[p],t=s&&T(s.t);
+    return `<div style="border-left:5px solid ${pcol(p)};padding-left:12px;display:grid;gap:8px"><b style="font-weight:500">${esc(cfg.names[p])}</b>
+    <div class="tchips">${cfg.types.map(x=>`<button type="button" class="chip pm" style="--pc:${pcol(p)}" data-p="${p}" data-t="${esc(x.id)}" aria-pressed="${!!s&&s.t===x.id}">${esc(x.name)}</button>`).join('')}<button type="button" class="chip" data-p="${p}" data-t="" aria-pressed="${!s}">Немає</button></div>
     ${t&&t.w?`<div class="row2"><label class="fl">Початок<input type="time" id="ds${p}" value="${esc(eff(s).s)}"></label><label class="fl">Кінець<input type="time" id="de${p}" value="${esc(eff(s).e)}"></label></div>`:''}</div>`}).join('')}
-function grabTimes(){[0,1].forEach(p=>{const s=dState[p];if(s&&$('ds'+p)){const t=T(s.t);s.s=$('ds'+p).value===t.s?'':$('ds'+p).value;s.e=$('de'+p).value===t.e?'':$('de'+p).value}})}
+function grabTimes(){Object.keys(dState).map(Number).forEach(p=>{const s=dState[p];if(s&&$('ds'+p)){const t=T(s.t);s.s=$('ds'+p).value===t.s?'':$('ds'+p).value;s.e=$('de'+p).value===t.e?'':$('de'+p).value}})}
 $('dPeople').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;grabTimes();dState[+b.dataset.p]=b.dataset.t?mkShift(b.dataset.t):null;drawShift()});
 $('dCancel').onclick=()=>$('dlg').close();
 $('dClear').onclick=()=>{change([[dk,null]]);$('dlg').close()};
-$('dlgForm').addEventListener('submit',e=>{e.preventDefault();grabTimes();const o={date:dk};dState.forEach((s,p)=>{if(s)o['p'+p]=s});const n=$('dNote').value.trim();if(n)o.note=n;change([[dk,clean(o)]]);$('dlg').close()});
+$('dlgForm').addEventListener('submit',e=>{e.preventDefault();grabTimes();const o={...(days[dk]||{}),date:dk};delete o.note;Object.entries(dState).forEach(([p,s])=>{if(s)o['p'+p]=s;else delete o['p'+p]});const n=$('dNote').value.trim();if(n)o.note=n;change([[dk,clean(o)]]);$('dlg').close()});
 
 function setRange(){$('tFrom').value=key(Y,M,1);$('tTo').value=key(Y,M,new Date(Y,M+1,0).getDate())}
 $('tplForm').addEventListener('submit',e=>{e.preventDefault();
@@ -590,16 +619,17 @@ function drawTypes(){$('types').innerHTML=edTypes.map((t,i)=>`<div style="displa
   <input type="time" aria-label="Початок" data-f="s" value="${esc(t.s)}"><input type="time" aria-label="Кінець" data-f="e" value="${esc(t.e)}">
   <label class="small" style="display:flex;gap:4px;align-items:center;white-space:nowrap"><input type="checkbox" data-f="w" ${t.w?'checked':''}>робоча</label>
   <button type="button" data-del="${i}" aria-label="Видалити">✕</button></div>`).join('')}
-$('setBox').addEventListener('toggle',()=>{if($('setBox').open){$('n0').value=cfg.names[0];$('n1').value=cfg.names[1];edTypes=JSON.parse(JSON.stringify(cfg.types));drawTypes()}});
+$('setBox').addEventListener('toggle',()=>{if($('setBox').open){$('mgrNames').innerHTML=actP().map(p=>`<label>Менеджер ${actP().indexOf(p)+1}<input data-mn="${p}" maxlength="30" value="${esc(cfg.names[p])}"></label>`).join('');edTypes=JSON.parse(JSON.stringify(cfg.types));drawTypes()}});
 $('types').addEventListener('input',e=>{const r=e.target.closest('[data-i]');if(!r)return;const t=edTypes[+r.dataset.i],f=e.target.dataset.f;t[f]=f==='w'?e.target.checked:e.target.value});
 $('types').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;edTypes.splice(+b.dataset.del,1);drawTypes()});
 $('addType').onclick=()=>{edTypes.push({id:'t'+Date.now().toString(36),name:'Нова зміна',code:'?',s:'09:00',e:'18:00',w:true});drawTypes()};
 $('setForm').addEventListener('submit',e=>{e.preventDefault();if(!ready())return;
-  const used=new Set();Object.values(days).forEach(d=>['p0','p1'].forEach(p=>d[p]&&used.add(d[p].t)));
+  const used=new Set();Object.values(days).forEach(d=>d&&Object.keys(d).forEach(p=>/^p\d+$/.test(p)&&d[p]&&used.add(d[p].t)));
   const kept=edTypes.filter(t=>t.name.trim());const lost=[...used].filter(id=>!kept.some(t=>t.id===id)&&T(id));
   if(lost.length){setStatus('Не можна видалити тип, який уже стоїть у графіку: '+lost.map(id=>T(id).name).join(', '),true);return}
   if(!kept.length)return;
-  cfg={names:[$('n0').value.trim()||'Перший',$('n1').value.trim()||'Другий'],types:kept.map(t=>({...t,name:t.name.trim(),code:(t.code||'').trim()||t.name.trim().slice(0,2)}))};
+  const names=[...cfg.names];document.querySelectorAll('#mgrNames [data-mn]').forEach(el=>{const v=el.value.trim();if(v)names[+el.dataset.mn]=v});
+  cfg={names,gone:[...(cfg.gone||[])],types:kept.map(t=>({...t,name:t.name.trim(),code:(t.code||'').trim()||t.name.trim().slice(0,2)}))};
   Store.set(MK+'/cfg',cfg);render();setStatus('Налаштування збережено.');$('setBox').open=false});
 
 /* ---- trips ---- */
@@ -704,7 +734,7 @@ $('accAdd').addEventListener('submit',e=>{e.preventDefault();const m=$('accMail'
 function roDay(k){
   $('dayTitle').textContent=dayTitle(k);$('dayAdd').classList.add('hide');
   if(tab==='d'){const list=tripsOn(k);$('dayList').innerHTML=list.length?list.map(([id,t])=>tripItem(id,t,false)).join(''):'<span class="small">Поїздок цього дня немає.</span>'}
-  else{const n=days[k]&&days[k].note;$('dayList').innerHTML=[0,1].map(p=>`<div class="ti" style="grid-template-columns:auto minmax(0,1fr)"><span class="dot" style="background:var(--${p?'b':'a'});margin-top:7px"></span><span><b>${esc(cfg.names[p])}</b>: ${esc(describe(k,p))}</span></div>`).join('')+(n?`<div class="small">Примітка: ${esc(n)}</div>`:'')}
+  else{const n=days[k]&&days[k].note;$('dayList').innerHTML=dayP(k).map(p=>`<div class="ti" style="grid-template-columns:auto minmax(0,1fr)"><span class="dot" style="background:${pcol(p)};margin-top:7px"></span><span><b>${esc(cfg.names[p])}</b>: ${esc(describe(k,p))}</span></div>`).join('')+(n?`<div class="small">Примітка: ${esc(n)}</div>`:'')}
   openD($('dayDlg'))}
 
 /* ---- boot ---- */
@@ -713,7 +743,7 @@ setupNav(()=>{setRange();render()});
 gate('load');
 let started=false;
 function start(){if(started)return;started=true;
-  Store.on(MK+'/cfg',v=>{if(v&&Array.isArray(v.types)&&v.types.length)cfg={names:v.names||DEF.names,types:v.types};got.cfg=true;render()});
+  Store.on(MK+'/cfg',v=>{if(v&&Array.isArray(v.types)&&v.types.length)cfg={names:Array.isArray(v.names)?v.names.map(n=>n||''):v.names?Object.values(v.names):DEF.names,gone:Array.isArray(v.gone)?v.gone.filter(x=>x!=null).map(Number):[],types:v.types};got.cfg=true;render()});
   Store.on(MK+'/days',v=>{days=v||{};got.days=true;render()});
   Store.on('maxbus/trips',v=>{trips=v||{};got.trips=true;render()});
   Store.on('maxbus/drivers',v=>{drivers=Array.isArray(v)?v.filter(Boolean):v?Object.values(v):[];got.drivers=true;render()});

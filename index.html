@@ -469,7 +469,11 @@ const DEF={names:['Менеджер 1','Менеджер 2'],types:[
  {id:'db',name:'Доба',code:'Дб',s:'08:00',e:'08:00',w:true},
  {id:'off',name:'Вихідний',code:'В',s:'',e:'',w:false},
  {id:'vac',name:'Відпустка',code:'Вп',s:'',e:'',w:false},
- {id:'sick',name:'Лікарняний',code:'Л',s:'',e:'',w:false}]};
+ {id:'sick',name:'Лікарняний',code:'Л',s:'',e:'',w:false},
+ {id:'esc',name:'Суміщення',code:'См',s:'',e:'',w:true,pay:true}]};
+/* «Суміщення»: менеджер працює в іншій ролі (напр. їде в рейс стюардесою), у зміні вписується сума, зароблена за день */
+const ESC_T={id:'esc',name:'Суміщення',code:'См',s:'',e:'',w:true,pay:true};
+const withEsc=ts=>ts.some(t=>t&&t.id==='esc')?ts:[...ts,{...ESC_T}];
 const SEED=null;
 let cfg=JSON.parse(JSON.stringify(DEF)),days={};
 const got={cfg:false,days:false,trips:false,drivers:false};
@@ -499,8 +503,8 @@ const clean=o=>o&&(o.note||Object.keys(o).some(x=>/^p\d+$/.test(x)&&o[x]))?o:nul
 function mCell(k){
   const dd=days[k];
   const tags=allP().map(p=>{const s=shiftOf(k,p);if(!s)return '';const t=T(s.t);if(t.id==='off')return '';
-    const x=eff(s);const tm=t.w&&x.s?` <span class="t">${esc(hm(x.s))}–${esc(hm(x.e))}</span>`:'';
-    return `<span class="p pm${t.w?'':' off'}${hlm===''?'':String(p)===hlm?' mine':' dim'}" style="--pc:${pcol(p)}">${esc(cfg.names[p])}${t.id==='z'?'':' · '+esc(t.code)}${tm}</span>`}).join('');
+    const x=eff(s);const tm=t.pay?'':t.w&&x.s?` <span class="t">${esc(hm(x.s))}–${esc(hm(x.e))}</span>`:'';
+    return `<span class="p pm${t.w?'':' off'}${hlm===''?'':String(p)===hlm?' mine':' dim'}" style="--pc:${pcol(p)}">${esc(cfg.names[p])}${t.id==='z'||t.pay?'':' · '+esc(t.code)}${tm}</span>`}).join('');
   const ap=actP(),ss=ap.map(p=>shiftOf(k,p));
   const gap=ap.length&&ss.every(s=>s&&!T(s.t).w)?'<span class="gap">ніхто</span>':'';
   return tags+gap+(dd&&dd.note?`<span class="nt">${esc(dd.note)}</span>`:'');
@@ -531,7 +535,7 @@ function render(){
   if(tab==='m'){renderToday();renderStats();renderPaint();renderMgr()}else renderDrv();
   $('seedBox').classList.toggle('hide',!(ready()&&!Object.keys(days).length&&!Object.keys(trips).length&&!drivers.length));
 }
-function describe(k,p){const s=shiftOf(k,p);if(!s)return 'не вказано';const t=T(s.t),x=eff(s);return t.name+(t.w&&x.s?` ${x.s}–${x.e}`:'')}
+function describe(k,p){const s=shiftOf(k,p);if(!s)return 'не вказано';const t=T(s.t),x=eff(s);return t.name+(t.pay?'':t.w&&x.s?` ${x.s}–${x.e}`:'')}
 function renderToday(){const k=kOf(new Date());
   $('todayBox').innerHTML=`<span><b>Сьогодні, ${esc(dayTitle(k))}</b></span>`+dayP(k).map(p=>`<span><span class="dot" style="background:${pcol(p)}"></span>${esc(cfg.names[p])}: <b>${esc(describe(k,p))}</b></span>`).join('')}
 function renderStats(){const dim=new Date(Y,M+1,0).getDate();
@@ -593,8 +597,8 @@ function drawShift(){
   $('dPeople').innerHTML=Object.keys(dState).map(Number).map(p=>{const s=dState[p],t=s&&T(s.t);
     return `<div style="border-left:5px solid ${pcol(p)};padding-left:12px;display:grid;gap:8px"><b style="font-weight:500">${esc(cfg.names[p])}</b>
     <div class="tchips">${cfg.types.map(x=>`<button type="button" class="chip pm" style="--pc:${pcol(p)}" data-p="${p}" data-t="${esc(x.id)}" aria-pressed="${!!s&&s.t===x.id}">${esc(x.name)}</button>`).join('')}<button type="button" class="chip" data-p="${p}" data-t="" aria-pressed="${!s}">Немає</button></div>
-    ${t&&t.w?`<div class="row2"><label class="fl">Початок<input type="time" id="ds${p}" value="${esc(eff(s).s)}"></label><label class="fl">Кінець<input type="time" id="de${p}" value="${esc(eff(s).e)}"></label></div>`:''}</div>`}).join('')}
-function grabTimes(){Object.keys(dState).map(Number).forEach(p=>{const s=dState[p];if(s&&$('ds'+p)){const t=T(s.t);s.s=$('ds'+p).value===t.s?'':$('ds'+p).value;s.e=$('de'+p).value===t.e?'':$('de'+p).value}})}
+    ${t&&t.pay?`<label class="fl">Заробіток за цей день, ₴<input id="da${p}" inputmode="decimal" placeholder="Напр.: 1200" value="${s.a>0?esc(String(s.a/100).replace('.',',')):''}"></label>`:t&&t.w?`<div class="row2"><label class="fl">Початок<input type="time" id="ds${p}" value="${esc(eff(s).s)}"></label><label class="fl">Кінець<input type="time" id="de${p}" value="${esc(eff(s).e)}"></label></div>`:''}</div>`}).join('')}
+function grabTimes(){Object.keys(dState).map(Number).forEach(p=>{const s=dState[p];if(s&&$('da'+p)){const v=$('da'+p).value.trim().replace(/\s/g,'').replace(',','.'),a=Math.round(parseFloat(v)*100);if(a>0)s.a=a;else delete s.a}if(s&&$('ds'+p)){const t=T(s.t);s.s=$('ds'+p).value===t.s?'':$('ds'+p).value;s.e=$('de'+p).value===t.e?'':$('de'+p).value}})}
 $('dPeople').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;grabTimes();dState[+b.dataset.p]=b.dataset.t?mkShift(b.dataset.t):null;drawShift()});
 $('dCancel').onclick=()=>$('dlg').close();
 $('dClear').onclick=()=>{change([[dk,null]]);$('dlg').close()};
@@ -743,7 +747,7 @@ setupNav(()=>{setRange();render()});
 gate('load');
 let started=false;
 function start(){if(started)return;started=true;
-  Store.on(MK+'/cfg',v=>{if(v&&Array.isArray(v.types)&&v.types.length)cfg={names:Array.isArray(v.names)?v.names.map(n=>n||''):v.names?Object.values(v.names):DEF.names,gone:Array.isArray(v.gone)?v.gone.filter(x=>x!=null).map(Number):[],types:v.types};got.cfg=true;render()});
+  Store.on(MK+'/cfg',v=>{if(v&&Array.isArray(v.types)&&v.types.length)cfg={names:Array.isArray(v.names)?v.names.map(n=>n||''):v.names?Object.values(v.names):DEF.names,gone:Array.isArray(v.gone)?v.gone.filter(x=>x!=null).map(Number):[],types:withEsc(v.types)};got.cfg=true;render()});
   Store.on(MK+'/days',v=>{days=v||{};got.days=true;render()});
   Store.on('maxbus/trips',v=>{trips=v||{};got.trips=true;render()});
   Store.on('maxbus/drivers',v=>{drivers=Array.isArray(v)?v.filter(Boolean):v?Object.values(v):[];got.drivers=true;render()});

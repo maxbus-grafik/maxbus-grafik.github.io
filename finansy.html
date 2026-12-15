@@ -453,9 +453,9 @@ body.sub .hback{display:block;position:absolute;left:0;top:50%;transform:transla
       <h2>Денна ставка менеджерів, ₴</h2>
       <div class="sbox" id="mRates"></div>
       <span class="small">Нараховується за кожну робочу зміну з графіка менеджерів. Вихідні й відпустки не оплачуються.</span>
-      <h2 style="margin-top:14px">Хто також працює водієм</h2>
+      <h2 style="margin-top:14px">Фріланс</h2>
       <div class="sbox" id="mDrv"></div>
-      <span class="small">Якщо людина є і в графіку менеджерів (наприклад, механіком), і серед водіїв, виберіть тут її імʼя водія. Тоді гроші за її зміни нараховуються на того самого водія: в одній картці, в одному залишку і в «Моїх грошах» під одним входом.</span>
+      <span class="small">Для водіїв, які додатково беруть зміни (наприклад, механіком): виберіть навпроти зміни імʼя водія. Тоді гроші за ці зміни нараховуються на того самого водія: в одній картці, в одному залишку і в «Моїх грошах» під одним входом.</span>
       <button class="pri" type="submit">Зберегти ставки менеджерів</button>
     </form>
     <div class="sform">
@@ -770,7 +770,7 @@ function renderMacc(){
   maccRows=shiftsDone(pFrom,pTo).map(x=>{const id=maccIdFor(x.date,x.pay);return{...x,id,done:!!ops[id]||isClosed(x.date),lock:!ops[id]&&isClosed(x.date),a:ops[id]?ops[id].a:mRate(x.name)}});
   const nNew=maccRows.filter(r=>!r.done).length;
   $('maccTbl').innerHTML=`<thead><tr><th><input type="checkbox" id="maccAll" ${nNew?'checked':'disabled'} aria-label="Вибрати всі"></th><th class="l">Дата</th><th class="l">Менеджер</th><th class="l">Зміна</th><th>Сума, ₴</th></tr></thead><tbody>`+
-    (maccRows.map((r,i)=>`<tr><td>${r.done?'':`<input type="checkbox" data-i="${i}" checked>`}</td><td class="l">${fmtD(r.date)}</td><td class="l">${esc(disp(r.name))}${r.pay!==r.name?` <span class="small">→ водій ${esc(r.pay)}</span>`:''}</td><td class="l">${esc(r.t.name||'')}</td><td>${r.lock?'<span class="tag">місяць закрито</span>':r.done?`${money(r.a)} <span class="tag">нараховано</span>`:`<input data-s="${i}" inputmode="decimal" style="width:120px;text-align:right" value="${(r.a/100).toFixed(2).replace('.',',')}">`}</td></tr>`).join('')||'<tr><td colspan="5" class="l small">За цей період відпрацьованих змін немає.</td></tr>')+'</tbody>';
+    (maccRows.map((r,i)=>`<tr><td>${r.done?'':`<input type="checkbox" data-i="${i}" checked>`}</td><td class="l">${fmtD(r.date)}</td><td class="l">${esc(disp(r.name))}${r.pay!==r.name?` <span class="small">→ фріланс, ${esc(r.pay)}</span>`:''}</td><td class="l">${esc(r.t.name||'')}</td><td>${r.lock?'<span class="tag">місяць закрито</span>':r.done?`${money(r.a)} <span class="tag">нараховано</span>`:`<input data-s="${i}" inputmode="decimal" style="width:120px;text-align:right" value="${(r.a/100).toFixed(2).replace('.',',')}">`}</td></tr>`).join('')||'<tr><td colspan="5" class="l small">За цей період відпрацьованих змін немає.</td></tr>')+'</tbody>';
   $('maccGo').disabled=!nNew;$('maccMsg').textContent=(nNew?`До нарахування: ${nNew}. Уже нараховано: ${maccRows.length-nNew}.`:maccRows.length?'Усі зміни періоду вже нараховано.':'')+(allManagers().some(n=>!mRate(n))&&nNew?' Не для всіх менеджерів задано денну ставку — заповніть у «Налаштуваннях».':'');
   const bad=mDisc(pFrom,pTo);$('mWarnBox').classList.toggle('hide',!bad.length);
   $('mWarn').innerHTML=`<thead><tr><th class="l">Дата</th><th class="l">Менеджер</th><th>Сума</th></tr></thead><tbody>${bad.map(([,o])=>`<tr><td class="l">${fmtD(o.date)}</td><td class="l"><button class="lnk" data-d="${esc(o.driver)}">${esc(disp(o.driver))}</button></td><td>${money(o.a)}</td></tr>`).join('')}</tbody>`}
@@ -1020,7 +1020,7 @@ function renderSet(){
   document.querySelectorAll('.dirOnly').forEach(x=>x.classList.toggle('hide',myRole!=='director'));
   const cd=$('lnkDrv').value;$('lnkDrv').innerHTML=allDrivers().map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')+(allManagers().length?`<optgroup label="Менеджери">${allManagers().map(n=>`<option value="${esc(n)}">${esc(disp(n))} (менеджер)</option>`).join('')}</optgroup>`:'');if(cd)$('lnkDrv').value=cd;
   if(document.activeElement?.closest?.('#mRateForm')==null){const ms=allManagers();$('mRates').innerHTML=ms.map(n=>`<label>${esc(disp(n))}<input data-mr="${esc(dkey(disp(n)))}" inputmode="decimal" value="${mRate(n)?(mRate(n)/100).toFixed(2).replace('.',','):''}" placeholder="0,00"></label>`).join('')||'<span class="small">Менеджерів ще немає: вкажіть їх у налаштуваннях графіка.</span>';
-    const dr=allDrivers();$('mDrv').innerHTML=ms.map(n=>`<label>${esc(disp(n))}<select data-md="${esc(dkey(disp(n)))}"><option value="">ні, окремо</option>${[...new Set([...dr,...(mDrvOf(n)?[mDrvOf(n)]:[])])].map(d=>`<option value="${esc(d)}" ${d===mDrvOf(n)?'selected':''}>${esc(d)}</option>`).join('')}</select></label>`).join('')}
+    const dr=allDrivers();$('mDrv').innerHTML=ms.map(n=>`<label>${esc(disp(n))}<select data-md="${esc(dkey(disp(n)))}"><option value="">ні</option>${[...new Set([...dr,...(mDrvOf(n)?[mDrvOf(n)]:[])])].map(d=>`<option value="${esc(d)}" ${d===mDrvOf(n)?'selected':''}>${esc(d)}</option>`).join('')}</select></label>`).join('')}
   $('lnkList').innerHTML=Object.entries(links).sort((a,b)=>String(a[1]).localeCompare(String(b[1]),'uk')).map(([k,n])=>`<div class="ti"><span style="overflow-wrap:anywhere">${esc(disp(n))}${isM(n)?' <span class="small">(менеджер)</span>':''}<br><span class="small">${esc(k.replace(/,/g,'.'))}</span></span><button class="danger" data-lk="${esc(k)}">Прибрати</button></div>`).join('')||'<span class="small">Ще ніхто не привʼязаний.</span>'}
 $('lnkAdd').addEventListener('submit',async e=>{e.preventDefault();const m=$('lnkMail').value.trim().toLowerCase(),d=$('lnkDrv').value;
   if(!d){setStatus('Спершу додайте водіїв у графіку.',true);return}if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){setStatus('Перевірте email.',true);return}
@@ -1033,8 +1033,8 @@ $('rateForm').addEventListener('submit',async e=>{e.preventDefault();const r={};
   if(await write({'finance/settings/rates':r,'finance/settings/countBack':val.countBack},'settings','',`Ставки: 16 міс. ${money(r.b16)}, 40 міс. ${money(r.b40)}, 48 міс. ${money(r.b48)}, без типу ${money(r.b0)}; повернення ${val.countBack?'оплачується окремо':'не оплачується окремо'}`))setStatus('Ставки збережено.')});
 $('mRateForm').addEventListener('submit',async e=>{e.preventDefault();const r={...(settings.mrates||{})},txt=[];
   for(const el of $('mRates').querySelectorAll('[data-mr]')){const v=el.value.trim(),k=v?toK(v):0;if(!(k>=0)){setStatus('Перевірте ставку менеджера.',true);return}r[el.dataset.mr]=k;txt.push(`${el.closest('label').firstChild.textContent} ${money(k)}`)}
-  const md={},mtxt=[];for(const el of $('mDrv').querySelectorAll('[data-md]'))if(el.value){md[el.dataset.md]=el.value;mtxt.push(`${el.closest('label').firstChild.textContent} = водій ${el.value}`)}
-  if(await write({'finance/settings/mrates':r,'finance/settings/mdrv':md},'settings','',`Денні ставки менеджерів: ${txt.join(', ')}`+(mtxt.length?`. Також водії: ${mtxt.join(', ')}`:'')))setStatus('Ставки менеджерів збережено.')});
+  const md={},mtxt=[];for(const el of $('mDrv').querySelectorAll('[data-md]'))if(el.value){md[el.dataset.md]=el.value;mtxt.push(`${el.closest('label').firstChild.textContent} = фріланс ${el.value}`)}
+  if(await write({'finance/settings/mrates':r,'finance/settings/mdrv':md},'settings','',`Денні ставки менеджерів: ${txt.join(', ')}`+(mtxt.length?`. Фріланс: ${mtxt.join(', ')}`:'')))setStatus('Ставки менеджерів збережено.')});
 $('admAdd').addEventListener('submit',async e=>{e.preventDefault();const m=$('admMail').value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){setStatus('Перевірте email.',true);return}
   const role=$('admRole').value;if(await write({['finance/admins/'+ekey(m)]:{email:m,role}},'access','',`Надано доступ: ${m} (${ROLE[role]})`))$('admMail').value=''});
 $('admList').onclick=async e=>{const b=e.target.closest('[data-k]');if(!b)return;const a=admins[b.dataset.k];if(!confirm(`Прибрати доступ для ${a.email}?`))return;

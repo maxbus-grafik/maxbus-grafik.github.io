@@ -94,7 +94,6 @@ input[type=checkbox]{width:20px;min-height:20px;height:20px}
 .p.dim{opacity:.3}
 .p.pm{background:var(--pc)}
 .p.pm.off{background:transparent}
-.p .amt{display:block;font-size:.9em;font-variant-numeric:tabular-nums}
 .chip.pm[aria-pressed=true]{background:var(--pc)!important;border-color:var(--pc);color:#fff}
 .p.mine{box-shadow:0 0 0 2px var(--hi)}
 @media(max-width:700px){.p .t{display:none}.p{padding:1px 4px;font-size:12px}.c{padding:4px 1px}.nt{font-size:11px}.tr{font-size:11px;padding:1px 3px}}
@@ -475,7 +474,6 @@ const DEF={names:['Менеджер 1','Менеджер 2'],types:[
 /* «Суміщення»: менеджер працює в іншій ролі (напр. їде в рейс стюардесою), у зміні вписується сума, зароблена за день */
 const ESC_T={id:'esc',name:'Суміщення',code:'См',s:'',e:'',w:true,pay:true};
 const withEsc=ts=>ts.some(t=>t&&t.id==='esc')?ts:[...ts,{...ESC_T}];
-const uah=a=>(a/100).toLocaleString('uk-UA',{maximumFractionDigits:2})+' ₴';
 const SEED=null;
 let cfg=JSON.parse(JSON.stringify(DEF)),days={};
 const got={cfg:false,days:false,trips:false,drivers:false};
@@ -505,8 +503,8 @@ const clean=o=>o&&(o.note||Object.keys(o).some(x=>/^p\d+$/.test(x)&&o[x]))?o:nul
 function mCell(k){
   const dd=days[k];
   const tags=allP().map(p=>{const s=shiftOf(k,p);if(!s)return '';const t=T(s.t);if(t.id==='off')return '';
-    const x=eff(s);const tm=t.pay?(s.a>0?`<span class="amt">${esc(uah(s.a))}</span>`:''):t.w&&x.s?` <span class="t">${esc(hm(x.s))}–${esc(hm(x.e))}</span>`:'';
-    return `<span class="p pm${t.w?'':' off'}${hlm===''?'':String(p)===hlm?' mine':' dim'}" style="--pc:${pcol(p)}">${esc(cfg.names[p])}${t.id==='z'?'':' · '+esc(t.code)}${tm}</span>`}).join('');
+    const x=eff(s);const tm=t.pay?'':t.w&&x.s?` <span class="t">${esc(hm(x.s))}–${esc(hm(x.e))}</span>`:'';
+    return `<span class="p pm${t.w?'':' off'}${hlm===''?'':String(p)===hlm?' mine':' dim'}" style="--pc:${pcol(p)}">${esc(cfg.names[p])}${t.id==='z'||t.pay?'':' · '+esc(t.code)}${tm}</span>`}).join('');
   const ap=actP(),ss=ap.map(p=>shiftOf(k,p));
   const gap=ap.length&&ss.every(s=>s&&!T(s.t).w)?'<span class="gap">ніхто</span>':'';
   return tags+gap+(dd&&dd.note?`<span class="nt">${esc(dd.note)}</span>`:'');
@@ -537,7 +535,7 @@ function render(){
   if(tab==='m'){renderToday();renderStats();renderPaint();renderMgr()}else renderDrv();
   $('seedBox').classList.toggle('hide',!(ready()&&!Object.keys(days).length&&!Object.keys(trips).length&&!drivers.length));
 }
-function describe(k,p){const s=shiftOf(k,p);if(!s)return 'не вказано';const t=T(s.t),x=eff(s);return t.name+(t.pay?(s.a>0?`, заробіток ${uah(s.a)}`:''):t.w&&x.s?` ${x.s}–${x.e}`:'')}
+function describe(k,p){const s=shiftOf(k,p);if(!s)return 'не вказано';const t=T(s.t),x=eff(s);return t.name+(t.pay?'':t.w&&x.s?` ${x.s}–${x.e}`:'')}
 function renderToday(){const k=kOf(new Date());
   $('todayBox').innerHTML=`<span><b>Сьогодні, ${esc(dayTitle(k))}</b></span>`+dayP(k).map(p=>`<span><span class="dot" style="background:${pcol(p)}"></span>${esc(cfg.names[p])}: <b>${esc(describe(k,p))}</b></span>`).join('')}
 function renderStats(){const dim=new Date(Y,M+1,0).getDate();

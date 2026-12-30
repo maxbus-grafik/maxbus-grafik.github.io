@@ -266,6 +266,28 @@ body.sub .hback{display:block;position:absolute;left:0;top:50%;transform:transla
 .rit[aria-checked=true]{color:var(--a);font-weight:500}.rit[aria-checked=true]::after{content:"✓";font-weight:700}
 .hall{margin-top:22px}.hall summary{cursor:pointer;font-weight:600;color:var(--a);padding:8px 0;list-style:none}.hall summary::-webkit-details-marker{display:none}.hall summary::after{content:" ›"}.hall[open] summary::after{content:" ⌄"}
 @media print{#fnav{display:none!important}body{padding:0!important}}
+/* Друк графіка: замість сторінки друкується аркуш #grafPrint, місяць на A4 */
+#grafPrint{display:none}
+@media print{
+  html:has(body.grafOn){color-scheme:light;background:#fff!important}
+  body.grafOn{overflow:visible!important;min-height:0!important;background:#fff!important}
+  body.grafOn>*:not(#grafPrint){display:none!important}
+  body.grafOn #grafPrint{display:block;color:#000;--b16:#0b8a78;--b40:#4a55b5;--b48:#c4511c;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #grafPrint h1{font-size:18px;margin:0 0 8px}
+  #grafPrint p{font-size:11px;margin:6px 0 0}
+  #grafPrint table{table-layout:fixed;border-collapse:collapse;width:100%}
+  #grafPrint th,#grafPrint td{position:static;border:1px solid #999!important;background:#fff!important;color:#000!important;text-align:left;white-space:normal;vertical-align:top;padding:3px 4px}
+  #grafPrint th{font-size:12px!important;text-align:center}
+  #grafPrint tr{break-inside:avoid}
+  #grafPrint td{height:27mm}
+  #grafPrint td.out{background:#f1f1f1!important}
+  #grafPrint .dn{display:block;font-size:13px;line-height:1.2;margin-bottom:2px}
+  #grafPrint .p,#grafPrint .tr,#grafPrint .nt,#grafPrint .gap{display:block;font-size:11px;line-height:1.25;overflow-wrap:anywhere;margin-bottom:2px}
+  #grafPrint .p,#grafPrint .tr{border:0;border-radius:0;border-left:4px solid var(--pc,#666);padding-left:4px;font-weight:600;break-inside:avoid}
+  #grafPrint .p.off{border:0;border-left:4px dotted var(--pc,#666);font-weight:400}
+  #grafPrint .tr.b16{border-color:var(--b16)}#grafPrint .tr.b40{border-color:var(--b40)}#grafPrint .tr.b48{border-color:var(--b48)}
+  #grafPrint .dim{display:none}
+}
 @media (prefers-reduced-motion:reduce){#fnav,#fnav *{transition:none!important}}
 </style>
 </head>
@@ -484,6 +506,7 @@ body.sub .hback{display:block;position:absolute;left:0;top:50%;transform:transla
 
 <!-- Графік: та сама сторінка графіка (index.html) всередині фінансів, щоб панель лишалася на місці -->
 <section class="band hide" id="t-graf" style="padding-top:8px"><iframe id="grafFr" title="Графік"></iframe></section>
+<div id="grafPrint"></div>
 <!-- Ще (телефон): усі інші розділи списком -->
 <section class="band hide" id="t-more"><div id="moreList"></div></section>
 <nav id="fnav" aria-label="Розділи"></nav>
@@ -934,6 +957,10 @@ $('rXlsx').onclick=()=>{const R=buildReport(),fn=`MaxBus_${R.title.replace(/[^\p
   const blob=new Blob([xlsx(out,R.cols.map(([h,t])=>t==='t'?Math.max(14,Math.min(40,h.length+4)):16))],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)};
 
+/* друк графіка: аркуш будує сторінка графіка (index.html, grafSheet), кнопка друку теж у її шапці */
+function fillGraf(){const w=$('grafFr').contentWindow;$('grafPrint').innerHTML=w&&w.grafSheet?w.grafSheet():''}
+window.grafPrint=()=>{fillGraf();window.print()};
+addEventListener('beforeprint',()=>{if(tab==='graf')fillGraf()});
 /* ---- мінімальний генератор .xlsx (без сторонніх бібліотек) ---- */
 function xlsx(rows,widths){
   const x=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'');
